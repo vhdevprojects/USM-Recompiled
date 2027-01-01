@@ -1,0 +1,8 @@
+{
+  "id": "example_mod",
+  "name": "Example: Storm Runner",
+  "version": "1.0.0",
+  "author": "Mod kit",
+  "base": "1.0",
+  "priority": 100
+}

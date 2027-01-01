@@ -1,0 +1,6 @@
+// node mkmods.js OUT.c [FOLDER ..] : the list of the mods in this program, in the order of their base. FOLDER/mod.json of modimg.js.
+// Without a folder the list is empty: a program without mods (then leave mod_imports*.c and the files of gen.js for mods out).
+const fs=require('fs');const[,,O,...D]=process.argv;const L=D.map(d=>JSON.parse(fs.readFileSync(d+'/mod.json')));
+const slot=new Set(),nm=new Set();for(const j of L){if(j.base&0xffffff||j.size>0x1000000||j.base>=0x10000000)throw new Error(j.dll+': a mod needs a place of its own of 16 MB below 0x10000000');if(slot.has(j.base)||nm.has(j.dll))throw new Error('two mods with the same place or name: '+j.dll);slot.add(j.base);nm.add(j.dll)}
+const h=j=>j.base.toString(16),img=j=>String(j.base>>>24).padStart(2,'0')+'_'+j.dll.replace(/\.dll$/,'')+'.img';
+fs.writeFileSync(O,'// made by mkmods.js\n#include "sys.h"\n'+L.map(j=>`extern const FENT mod_entries_${h(j)}[];extern const u32 mod_count_${h(j)},mod_id_${h(j)};extern SYSIMP mod_imports_${h(j)}[];\n`).join('')+'const MODT mods[]={'+L.map(j=>`{"${j.dll}","${img(j)}",0x${h(j)}u,mod_entries_${h(j)},&mod_count_${h(j)},mod_imports_${h(j)},&mod_id_${h(j)}},\n`).join('')+'{0}};\n');console.log('mods',L.length,L.map(j=>j.dll+' '+img(j)).join(', '));

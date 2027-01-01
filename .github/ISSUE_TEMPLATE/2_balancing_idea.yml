@@ -1,0 +1,37 @@
+name: Balancing or idea
+description: Something is too easy, too hard or could be better.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options: [Balancing, New idea, Improvement of something that exists]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: Launcher 1.0.0, Remaster 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where in the game?
+      description: "For balancing: mission, opponent or race, hero and difficulty."
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you change, and why?
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you send
+      options:
+        - label: No files of the original game are attached, and I do not ask for or link to copies of it.
+          required: true

@@ -1,0 +1,19 @@
+// Spider Armor MK III (The Amazing Spider-Man #682, 2012): hard helmet, narrow white eyes with long black points, spider with horns and big diamond abdomen, grey domed shoulders with rivets. Source: refs/B.json
+module.exports={oldEyes:false,area:false,material:'metal',part:'metal',web:{kind:'flat'},sign:{raise:1,front:{y:.398,scale:1,shape:{fillM:['M0 3.6L.7 4.4L1.5 6.4L1.6 4.4L2.1 2.8L1.5 1.4L.9 .5L3.9 -2.4L3.7 -5.4L2.2 -11.6L0 -16.6'],stroke:[['M1.2 2.4L4.4 3.4L5.0 5.6L4.9 9.4',[1.2,1.3,1.2,.9]],['M1.5 1.7L7.4 2.6L8.3 5.0L8.4 9.6',[1.2,1.4,1.4,1.1]],['M1.4 .9L7.6 .6L8.2 -3.0L7.2 -9.4',[1.2,1.4,1.3,.15]],['M1.2 .3L5.0 -.7L5.7 -5.4L4.3 -13.6',[1.1,1.3,1.2,.15]]]}}},lens:{rim:.0004,depth:.0018,curve:.2,kind:'curved'},
+paint:(T,old)=>{const{V,U,I,F,ink,join,um}=T,R='#c9262d',RD='#8f171d',S='#8e98a8',SH='#c4ccd7s',K='#22242a',INK='#07080b';
+ const le=V.shape({sym:true,fill:[V.smooth('M.0245 .6400L.049 .6515L.074 .6650L.0940 .6860L.090 .657L.078 .640L.056 .629L.036 .6265Z',[0,3])]}),fr=V.shape({sym:true,fill:[V.smooth('M.0150 .6400L.0215 .6530L.0235 .6700L.0300 .6560L.052 .665L.077 .681L.0960 .706L.1045 .744L.1050 .700L.101 .662L.088 .636L.060 .618L.034 .614Z',[0,2,7])],stroke:[['M.1035 .735L.1050 .756L.0960 .776',[.0060,.0045,.0008]]]});
+ const jaw=V.shape({sym:true,stroke:[['M.112 .612L.088 .586L.050 .560L.030 .528',[.0036,.0036,.0036,.0036]],['M.050 .560L.0 .566',[.0030,.0030]]]});
+ const nie=(c,d)=>{c.shape(d-.0046,SH,{line:.0024});c.shape(d-.0010,'#5d6675')};
+ return c=>{const z=c.zone,ax=c.ax,y=c.y,f=c.z>0;c.own=true;
+  if(z==='head'||c.eye){const u=Math.abs(c.fu);if(!c.eye&&y<(f?.516+.35*Math.max(0,Math.min(.1,u-.035)):.548)){c.fill('#26282ei');ink(c,INK);for(const q of[.50,.514,.528])c.line(Math.abs(y-q),.0026,'#4e535e');return}
+   c.fill(R+'i');c.sheen([-.35,.6,.7],.93,'#e8565b',.70-y);c.line(I(ax,f?.715-y:9*0-1),.0032,RD);if(f){c.shape(jaw(u,y),INK);c.line(I(Math.abs(y-.742+.6*u),u-.055),.0028,RD)}else{c.line(I(Math.abs(y-.655),-1),.0034,INK);c.line(I(Math.abs(ax-.045),y-.655),.0030,RD)}
+   {const p=Math.hypot(y-.618,(c.z-.040)*.95)-.026;if(ax>.075){c.shape(p,S,{line:.0044});c.shape(p+.0095,'#5d6675',{line:.0030});c.shape(p+.018,SH)}}
+   if(f&&y>.55){const r=fr(u,y),e=le(u,y);T.lensAt(c,e,r);c.shape(r-.0016,RD);c.shape(r,'#0a0a0c');c.shape(e,'#f2f6f8w');c.shape(I(e,-le(u+.001,y+.0065)),'#a9c3cfw')}return}
+  old.paint(c);if(z==='torso'&&y>.30){const k=c.col;if(k[0]>70&&k[2]>=k[0]&&k[1]>=k[0]&&ax<.150){k[0]=40;k[1]=43;k[2]=51;k[3]=.5}c.line(I(Math.abs(ax-.150),.40-y),.0050,INK)}
+  if(z==='torso'&&f){const u=um(c);for(const[a,b]of[[.108,.330],[.100,.262],[.088,.200]])nie(c,Math.hypot(u-a,y-b)-.0010);
+   // belt with pouches
+   for(const q of[.085,.128,.171]){c.shape(I(Math.abs(u-q)-.0175,Math.abs(y-.072)-.024),S,{line:.0046});c.shape(I(Math.abs(u-q)-.0165,I(y-.095,.080-y)),SH,{line:.0026})}}
+  if(z==='torso'&&!f){for(const q of[.05,.10,.15])c.shape(I(Math.abs(Math.abs(c.bu)-q)-.018,Math.abs(y-.072)-.022),S,{line:.0044})}
+  if(z==='arm'){const a=c.arm*.045,b=Math.abs(a);if(ax<.36){const p=I(b-.074+.45*Math.max(0,ax-.225),ax-.322+.25*b);const d=ax<.19?9:p;c.shape(d-.0130,R,{line:.0050});c.shape(d,S,{line:.0040});c.shape(I(Math.hypot((ax-.235)*1.1,a+.012)-.030,d+.008),SH);c.shape(I(Math.hypot((ax-.232)*1.3,a+.016)-.012,d+.012),'#eef2f6w');for(const q of[-.045,0,.045])nie(c,Math.hypot(ax-.3285+.30*Math.abs(q),a-q)-.0006)}
+   if(ax>.45){const g=I(.487-.05*Math.cos(c.arm)-ax,ax-.69);c.line(I(Math.abs(g+.0095),-1),.0032,RD);for(const q of[-.030,.030])nie(c,Math.hypot(ax-.655,a-q)-.0008);for(const q of[.500,.516])c.shape(I(Math.abs(ax-q)-.0036,Math.abs(b-.040)-.011),INK)}}
+  if(z==='leg'){const v=(F.legA(ax,y,c.z)-1.5)*.066;for(const q of[-.028,.028]){nie(c,Math.hypot(v-q,y+.700)-.0008);nie(c,Math.hypot(v-q,y+.940)-.0008)}c.shape(I(y+1.092,-1),K,{line:.0040});c.shape(I(y+1.050,.120-c.z),S,{line:.0042})}}}};

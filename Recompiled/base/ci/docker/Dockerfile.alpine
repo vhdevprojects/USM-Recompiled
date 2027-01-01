@@ -1,0 +1,14 @@
+FROM alpine:3.24
+
+RUN apk add --no-cache \
+    cmake \
+    ninja \
+    ccache \
+    g++ \
+    gcc \
+    i686-mingw-w64-gcc \
+    bash \
+    git \
+    && rm -rf /var/cache/apk/*
+
+WORKDIR /app

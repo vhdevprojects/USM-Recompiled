@@ -1,0 +1,1 @@
+const fs=require('fs');const names=[...fs.readFileSync(process.argv[2],'utf8').matchAll(/^\s+\d+\s+[0-9A-F]+\s+[0-9A-F]{8}\s+(\w+)/gm)].map(m=>m[1]);fs.writeFileSync(process.argv[3],'LIBRARY SDL3\nEXPORTS\n'+names.map(n=>'  '+n).join('\n')+'\n');console.log(names.length,'exports of SDL3');

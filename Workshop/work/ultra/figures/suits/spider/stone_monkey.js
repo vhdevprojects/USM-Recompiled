@@ -1,0 +1,6 @@
+// Stone Monkey (Marvel's Spider-Man 2, 2023, Victoria Ying): near-black purple and wine red, dark glass lenses in a flame-shaped red field with a thin gold edge that runs up and out. Sources: refs/C.json
+const C={'#d2262d':'#a61b27','#9e1420':'#74101b','#b51a24':'#84131d','#6b76ac':'#45426c','#8f9ae0':'#5d5a92','#d8434a':'#b8323c'},P='#2f2b4c';
+module.exports={tone:false,part:'cloth',oldEyes:false,web:{width:.0022},lens:{rim:.0008,depth:.0012,curve:.35,kind:'glass'},
+paint:(T,old)=>{const fl=T.V.shape({sym:true,scale:.01,res:1100,fill:['M1.7 63.0Q2.6 66.2 5.0 68.0Q7.4 69.8 8.6 73.6Q9.4 71.4 9.2 70.2Q11.4 71.6 12.8 74.4Q13.4 69.0 12.2 65.4Q10.8 61.4 7.6 60.2Q3.8 59.6 1.7 63.0Z']}),le=T.V.shape({sym:true,scale:.01,res:1100,fill:['M3.0 63.4Q5.6 65.6 8.0 66.4Q10.2 67.2 11.2 68.4Q11.0 65.2 9.2 63.4Q6.6 61.4 3.0 63.4Z']});
+return c=>{const f=c.shape,g=c.fill,m=k=>Array.isArray(k)&&k[0]===104&&k[1]===116?P:C[k]||k;c.shape=(d,k,o)=>f.call(c,d,m(k),o);c.fill=k=>g.call(c,m(k));old.paint(c);c.shape=f;c.fill=g;
+ const y=c.y;if((c.zone==='head'||c.eye)&&y>.56&&!(c.z<.07&&c.ax<.05)){const r=fl(c.fu,y),e=le(c.fu,y);if(r<.02){T.lensAt(c,e,e-.002);c.shape(r-.0042,'#0b0b0e');c.shape(r-.0026,'#d9a02c');c.shape(r,'#b01c26');c.shape(e-.0022,'#4a0a12');c.shape(e,'#1d1e14');c.shape(Math.max(e,.0008-le(Math.abs(c.fu)+.001,y+.0075)),'#4c4e34')}}}}};

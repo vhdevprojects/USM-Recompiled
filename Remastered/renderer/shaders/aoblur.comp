@@ -1,0 +1,7 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#define WFMT rgba8
+#include "common.glsl"
+layout(local_size_x=8,local_size_y=8) in;
+void main(){ivec2 ip=ivec2(gl_GlobalInvocationID.xy);ivec2 hs=F.size/2;if(any(greaterThanEqual(ip,hs)))return;float z=texelFetch(T[F.gDepth],ip*2,0).r;float s=0,w=0;vec3 N=deoct(texelFetch(T[F.gNrm],ip*2,0).xy);for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){ivec2 q=clamp(ip+ivec2(x,y),ivec2(0),hs-1);float zq=texelFetch(T[F.gDepth],q*2,0).r;vec3 n=deoct(texelFetch(T[F.gNrm],q*2,0).xy);float k=exp(-abs(zq-z)/max(z,1e-6)*30.)*max(dot(n,N),.01);s+=texelFetch(T[pc.a.y],q,0).r*k;w+=k;}
+ float a=s/max(w,1e-4);imageStore(W[pc.a.x],ip,vec4(mix(a,smoothstep(.45,.75,a)*.55+.45,.5)));}

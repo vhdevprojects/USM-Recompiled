@@ -1,0 +1,2 @@
+// Brand New Day (2026): raised web, matt deep blue, lenses with heavy brow. Sources: refs/A.json
+module.exports={tone:false,belt:'v',red:{arm:.056},web:{kind:'raised',loose:1.4,width:.003},sign:{raise:1,front:{shape:'raimi',scale:1.28,y:.38},back:{shape:'raimi',scale:1.7,y:.35},backColor:'#d8343cs'},lens:{outline:'mcu',scale:[1.0,.98],move:[.001,0],turn:3,frame:.0070,frameTop:.0050,tip:[.112,.713,.45],inset:0,rim:.0018,depth:.0016,curve:.2,kind:'curved',color:'#d6dadeW'.toLowerCase()}};

@@ -1,0 +1,8 @@
+// Anti-Ock Suit (2018): near black, dark plate joints, narrow glowing blades in a black pit. Sources: refs/A.json
+module.exports={tone:false,web:{kind:'flat'},sign:{raise:1,front:{y:.385,shape:{fillM:['M0 5.4L1.1 5.2L1.6 4.0L1.3 2.8L2.6 1.2L3.1 -1.2L2.4 -6.0L1.2 -10.0L0 -12.4'],stroke:[['M1.2 3.6L6.8 7.2L11.6 8.0L16.0 6.4',[1.1,1.4,1.3,.3]],['M1.4 2.6L7.4 4.8L12.0 4.0L15.0 .2L15.2 -5.0',[1.1,1.35,1.3,1.0,.2]],['M1.6 1.4L7.0 1.8L10.8 -1.6L10.8 -14L8.4 -28.0',[1.1,1.35,1.35,1.1,.2]],['M1.7 .0L4.8 -.2L7.0 -4.2L6.8 -16L3.8 -31.0',[1.0,1.25,1.25,1.0,.2]]]}}},lens:{outline:'M.0230 .6400L.046 .6330L.078 .6400L.104 .6640L.1180 .6980L.092 .6880L.060 .6680Z',corners:[0,4],frame:.0100,frameTop:.0030,frameColor:'#07070a',inset:0,rim:.0004,depth:.0030,curve:.2,kind:'glow',glow:.7,color:'#f7e678w',shade:'#e8cf4aw'},
+paint:(T,old)=>{const{recol,LA,rep}=require('./_a.js')(T),{I}=T;return c=>{recol(c,{'#3d4353':'#1b1c22i','#707a90':'#3b3f4a','#5c4c0c':'#3a3008'},()=>old.paint(c));
+ const z=c.zone,ax=c.ax,y=c.y;
+ // gloss of the plates and small yellow lights at the joints of arms, flanks and legs
+ if(z==='arm'||z==='leg'&&y>-1.02){c.sheen([.35,.72,.55],.925,'#3d424e');c.sheen([.35,.72,.55],.965,'#6d7482')}
+ const u=z==='arm'?c.arm*.045:z==='leg'?LA(c)*.066:9,v=z==='arm'?ax:y,p=z==='arm'?.082:.150,k=Math.floor(v/p),m=z==='arm'?((k*37%5)-2)*.020:.060+((k*29%5)-2)*.022;
+ if(z==='arm'&&ax>.20&&ax<.64||z==='leg'&&y<-.10&&y>-1.0){c.line(I(rep(v+.10*Math.abs(u-m)*(k%2?1:-1)*.3,p)-.0,0),.0026,'#05050700'.slice(0,7));const q=I(rep(v+p/2,p)-.0028,Math.abs(u-m)-.0100);c.shape(q-.0022,'#4a3d08');c.shape(q,'#f7dc4aw')}}}};

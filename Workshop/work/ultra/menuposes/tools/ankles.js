@@ -1,0 +1,5 @@
+'use strict';
+// node ankles.js [pose,...] : ankle against real limits. bend + = towards the shin (limit 20, up to 35 with weight in a deep squat), - = pointed (limit -55); side = sole turned in or out (limit 30); twist about the shin (limit 30); toes = ball of the foot
+const K=require('./poser.js'),P=require('./poses.js'),G=180/Math.PI,w=process.argv[2];
+exports.of=p=>{const b=K.solve(JSON.parse(JSON.stringify(p))),r=b.r;return[0,1].map(s=>{const[,sh,ft,to]=r.leg[s],q=[[0,0,1],[0,1,0]],M=K.MM(K.TR(b.D[sh]),b.D[ft]),t=K.MM(K.TR(b.D[ft]),b.D[to]),f=K.MV(M,q[0]),u=K.MV(M,q[1]);return{bend:Math.asin(Math.max(-1,Math.min(1,f[1])))*G,twist:Math.atan2(f[0],f[2])*G,side:Math.asin(Math.max(-1,Math.min(1,u[0])))*G,toes:Math.asin(K.MV(t,q[0])[1])*G}})};
+if(require.main===module)for(const n of w?w.split(','):Object.keys(P)){const o=exports.of(P[n]);console.log(n.padEnd(11),o.map((a,s)=>'LR'[s]+' '+Object.entries(a).map(([k,v])=>k+' '+v.toFixed(0)).join(' ')+(a.bend>35||a.bend<-55||Math.abs(a.side)>30||Math.abs(a.twist)>30?' !!':'')).join(' | '))}

@@ -1,0 +1,82 @@
+{
+ "Recompiled/third_party/dxvk": [
+  2,
+  "e7050c64ebaf32d55a762c98b81f49527adcd314137faba936010190a7e0cad9"
+ ],
+ "Recompiled/third_party/engine-include": [
+  102,
+  "4f47f0ae5741ec8ce334fd59cf2cc8d7f51926bbc01068f8e2930577b92068ad"
+ ],
+ "Recompiled/third_party/engine-native": [
+  77,
+  "9c5099ceecc983c323ee52fd1007dbe0e37832ffbfc962d1a95530d0d4eee19e"
+ ],
+ "Recompiled/third_party/film": [
+  2,
+  "7161566d80410a1f5939dc484e977c88a6a28b1917cccdbd6fbcbd05f17d4e18"
+ ],
+ "Recompiled/third_party/fonts": [
+  5,
+  "90b497675af051b82e604fd3d66598c9aa89f752e84beb71ddb630e9899fa3ca"
+ ],
+ "Recompiled/third_party/licences-linux": [
+  10,
+  "0dc842d36c3545a390224148e0b54fabc5aa385dbd6d09cd6c94fe02d035f4c1"
+ ],
+ "Recompiled/third_party/licences-windows": [
+  9,
+  "13f8c134e41594f8da6ef797fe51c3da4e6fe8a4b63a7759e7767026e54028b2"
+ ],
+ "Recompiled/third_party/quickjs": [
+  4,
+  "2efbe2845de06d7f1713aa3f5cc01168b136478bb04d5b0ad14976460dbf9f9a"
+ ],
+ "Recompiled/third_party/sdl3-linux": [
+  1,
+  "3c31bb0cd37afcb9b3caab7e38a54942af57a2cb38d58658729d21da04e13973"
+ ],
+ "Recompiled/third_party/sdl3-windows": [
+  99,
+  "2acac2c74c54ba3d6286126c52eaade764e0e30fb64558af4b8412d943b46752"
+ ],
+ "Recompiled/third_party/stb": [
+  1,
+  "072201c0e0cb7e54431b44341fef11fa7e783c1588a9f96e7dac78915bb22ef7"
+ ],
+ "Recompiled/third_party/vulkan-headers": [
+  50,
+  "0f4e42845721e11282461d122093f7c4cd4870752c96594042249413874a2fc7"
+ ],
+ "Recompiled/third_party/zig": [
+  19520,
+  "8ea00b16556f6623f4ee6e8209a0647fb4710ece257531a05990d9dfca1e041f"
+ ],
+ "Recompiled/third_party/zig-package-linux": [
+  2937,
+  "df901c44eb16966be15459d0ad6e5853c13dd18fbc00aab93fbb709d8f01dc08"
+ ],
+ "Recompiled/third_party/zig-package-windows": [
+  5955,
+  "4805637ccf30fc39b4dfa4c4d88da836f45ed7252f4880fe219594893f4f5d8f"
+ ],
+ "Remastered/third_party/dxvk-native": [
+  77,
+  "9c5099ceecc983c323ee52fd1007dbe0e37832ffbfc962d1a95530d0d4eee19e"
+ ],
+ "Remastered/third_party/glslang": [
+  1,
+  "be5f2f66adcec56af0d8132af94c53532656932c50bcf4014d638fa5bde38f86"
+ ],
+ "Remastered/third_party/vulkan-bridge": [
+  50,
+  "72610986fd68a558af4dc8abee63f12cc20c01875324dc56a93d64a82e6ecb97"
+ ],
+ "Remastered/third_party/vulkan-headers": [
+  50,
+  "0f4e42845721e11282461d122093f7c4cd4870752c96594042249413874a2fc7"
+ ],
+ "Remastered/third_party/zig": [
+  19520,
+  "8ea00b16556f6623f4ee6e8209a0647fb4710ece257531a05990d9dfca1e041f"
+ ]
+}

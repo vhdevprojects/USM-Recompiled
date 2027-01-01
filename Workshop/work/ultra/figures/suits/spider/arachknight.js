@@ -1,0 +1,9 @@
+// Arachknight (2018): plain dark red face without lines, raised curved lenses, large white spider with broad legs over the whole chest, larger steel plates at the arms. Scales belong to the hood. Sources: refs/A.json
+module.exports={partScale:4,parts:require('./_arachknight_parts.js'),web:{kind:'flat'},lens:{outline:'M.0190 .6400L.036 .6150L.066 .6060L.096 .6180L.1130 .6480L.1160 .6780L.066 .6660Z',corners:[0,5,6],frame:.0062,inset:0,frameColor:'#2a2b31',rim:.0016,depth:.0004,curve:.7,kind:'curved'},
+paint:(T,old)=>{const{ink,I,U,px}=T,{kpf,vs,AA}=require('./_a.js')(T),R='#b4222d',W='#e4e6ecs',N='#8f97a6';
+const S=vs({fillM:['M0 42.4L2.8 44.0L5.0 42.6L6.4 39.4L6.0 35.8L4.4 32.4L4.4 26.0L5.0 19.0L4.6 4L0 4'],stroke:[['M4.6 40.8L10.0 42.4L15.4 46.6',[2.8,3.2,3.4]],['M5.4 37.4L12.0 38.4L17.4 33.4',[2.6,3.6,1.6]],['M5.0 34.6L11.0 31.0L13.6 20.6',[2.6,3.4,1.2]],['M4.2 31.6L8.0 26.0L7.8 17.0L8.6 4.0',[2.0,2.4,2.2,2.2]]]});
+return c=>{old.paint(c);if(kpf(c)&&c.z>.075&&c.rs>.0008){c.fill('#8e1a22');ink(c,'#3c070c');c.ws=9}
+ if(c.zone==='torso'&&c.z>0&&c.y>.054&&c.y<.485){const y=c.y,u=px(c);c.fill(R);ink(c,'#5a0c14');const h=S(u,y);c.shape(h-.0040,'#14141a');c.shape(h,W);const a=Math.abs(u);
+  c.line(I(a,h+.004,.40-y>0?-1:9),.0026,N);for(const q of[.315,.262,.210,.160,.112])c.line(I(Math.abs(y-q-.12*a),h+.004,a-.042),.0026,N);
+  c.line(I(Math.abs(Math.hypot(u*1.15,y-.365)-.040),h+.004),.0026,N);c.shape(I(a-.009+.35*(.45-y),.398-y),R,{line:.003})}
+ if(c.zone==='arm'){const s=c.arm*.045,ax=c.ax;for(const[x0,x1,w]of[[.205,.325,.050],[.340,.425,.046],[.455,.622,.050]]){const p=I(Math.abs(s-.004)-w+.30*Math.max(0,Math.abs(ax-(x0+x1)/2)-(x1-x0)/2+.024),x0-ax,ax-x1);c.shape(p,'#8f97a4s',{line:.0050});if(p<-.006){const q=s+.35*c.nz*.01;c.shape(I(Math.abs(s+.018)-.007,p+.012),'#dfe4ec');c.shape(I(Math.abs(s-.024)-.008,p+.012),'#5d6472')}c.line(Math.abs(p+.009),.0024,'#c9ced8')}}}}};

@@ -1,0 +1,4 @@
+'use strict';
+// node plain.js out.png W H cols "person skin,hair,top,second,bottom,shoes,extra pose frame yaw pitch cx cy zoom[ text]" : one person in chosen colours (hex)
+const T=require('./tint.js'),W=require('./write.js'),A=require('./people.js'),K=require('./paint.js'),fs=require('fs'),P=require('./pics.js'),[,,out,w,h,c,...L]=process.argv,D=W.D,done={};
+P.shot(out,+w,+h,L.map(l=>{const[n,cs,...r]=l.split(' '),t='pl_'+n+cs.replace(/,/g,'').slice(0,18);if(!done[t]){done[t]=1;const C=[[[255,255,255]],...cs.split(',').map(x=>[[0,2,4].map(i=>parseInt(x.substr(i,2),16))])];W.raw(D+t+'.raw',T.mixed(n,C,null));fs.copyFileSync(D+n+'_a_near.ufig',D+t+'.ufig');fs.writeFileSync(D+t+'.mat',fs.readFileSync(D+n+'_a_near.mat','utf8').split(n+'_a.raw').join(t+'.raw'))}return t+' '+(A[n].woman?'fem':'male')+'_'+r.join(' ')}),+c);

@@ -1,0 +1,10 @@
+'use strict';
+if(require.main===module)require('./low.js')();
+// node dmg.js id|venom/id|carnage/id ... : Battle Damage on the reworked costume (after: node export.js <figure>/<id>+:<set>)
+// out\damage_<id>_sheet.png = level 0 to 3, front above and back below, whole figure; out\damage_<id>_3.png = level 3 close, front and back
+const S=require('./shots.js'),fs=require('fs');const base=i=>i.includes('/')?i.replace('/','_'):i,nm=i=>(i.includes('/')?i.replace('/','-'):'spider-'+i)+'_new';
+for(const i of process.argv.slice(2)){const n=nm(i),f=n.split('-')[0],[p,fr,y,pit]=S.PO[f].idle,W=640,H=720,line=(x,Y,w,h,d,yaw,c)=>`view ${x} ${Y} ${w} ${h} ${S.D+n}_l2 1 ${d} ${yaw} ${pit} ${c.map(q=>q.toFixed(4)).join(' ')} ${S.D+p}.skin ${fr}`,back=y+175;
+ const a=S.cam(n+'_l2',p,fr,y,pit,W/H,null,1.08),b=S.cam(n+'_l2',p,fr,back,pit,W/H,null,1.08),z=Math.min(a[2],b[2]);a[2]=b[2]=z;S.job.push(`img ${S.O}damage_${base(i)}_sheet.png ${4*W} ${2*H}`);for(let d=0;d<4;d++)S.job.push(line(d*W,0,W,H,d,y,a),line(d*W,H,W,H,d,back,b));for(let d=0;d<4;d++)S.job.push(`text ${d*W+20} 16 28 ${d?'Level '+d:'Whole'}`);S.job.push('end');
+ const pk=f==='spider'?q=>q[5]>.18&&Math.abs(q[4])<.30:S.TOP[f].chest||S.TOP[f].head,c=S.cam(n+'_l2',p,fr,y,pit,1280/1440,pk,1.05),e=S.cam(n+'_l2',p,fr,back,pit,1280/1440,pk,1.05);S.job.push(`img ${S.O}damage_${base(i)}_3.png 2560 1440`,line(0,0,1280,1440,3,y,c),line(1280,0,1280,1440,3,back,e),'text 30 26 34 Level 3, front','text 1310 26 34 Level 3, back','end')
+ // feet: both from the front, toes from the side, sole
+ const B=fs.readFileSync(S.D+n+'_l2.ufig'),nv=B.readUInt32LE(8);let lo=9,hi=-9;for(let k=0;k<nv;k++){const y=B.readFloatLE(32+k*76+4);if(y<lo)lo=y;if(y>hi)hi=y}const ft=lo+(hi-lo)*.085;S.job.push(`img ${S.O}feet_${base(i)}.png 1920 480`);[[p,fr,0,-5,1],[p,fr,0,-5,-1],[p,fr,60,20,1],[S.PO[f].swing[0],S.PO[f].swing[1],0,-60,1]].forEach(([P,F,yw,pt,sd],k)=>{const c=S.cam(n+'_l2',P,F,yw,pt,1,v=>v[5]<ft&&v[4]*sd>0,1.12);S.job.push(`view ${k*480} 0 480 480 ${S.D+n}_l2 1 0 ${yw} ${pt} ${c.map(v=>v.toFixed(4)).join(' ')} ${S.D+P}.skin ${F}`)});S.job.push('end')}S.go();

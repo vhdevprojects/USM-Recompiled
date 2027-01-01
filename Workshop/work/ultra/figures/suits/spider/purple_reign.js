@@ -1,0 +1,20 @@
+// Purple Reign (Miles Morales game, 2020): aubergine and black, very large green spider with broad shoulder bands and filled ribs, grey ribbed sides with green piping, belt, small glowing green eyes in a dark frame. Sources: refs/C.json
+module.exports={oldEyes:false,area:false,oldBreaks:true,tone:false,web:{kind:'slight',width:.0020,color:'#171021',grid:{head:16,headRing:.052,torso:20,torsoRing:.054}},sign:{raise:1.1},lens:{rim:.0014,depth:.0016,curve:.1,kind:'glow',glow:.7},
+paint:require('./_lens.js')({'color':'#b8f23cw','shade':'#e2ff8aw','rim':'#121016','tip':{'path':'M8.6 68.2L11.6 71.8L11.6 69.4Q10.4 69.4 9.6 68.8Z','color':'#8d93a0'},'glass':'M2.4 63.0L5.6 64.9L9.9 68.2Q10.0 66.4 8.0 64.2L5.0 62.9Z','frame':'M1.5 62.9L5.4 66.0L8.6 68.6L11.3 71.6Q11.5 67.4 8.8 63.8L5.2 62.1Z'},
+T=>{const{I,U,F,ink,eyes,ss,px,um,poly,hand}=T,{kpf,LA,AA,ring,rep,vs,both}=require('./_a.js')(T),P='#3f3058',K='#1f2025i',G='#74c41cs',GD='#23400c',Q='#6a676c',QD='#34343a',M='#b4b8c0';
+const sg=vs({fillM:['M0 43.8L.5 42.4L2.0 43.8L1.8 41.0L0 37.4','M0 35.2L1.9 33.0L2.1 29.6L0 23.2'],fill:['M5.6 38.4L12.2 42.0L15.2 37.0L12.6 28L10.6 18L10.2 9L8.8 9L8.6 19L9.0 27L6.8 34.6L2.4 35.8Z'],stroke:[['M0 36.6L7.0 41.0L14.0 46.4L19.0 44.6L25 41.0',[1.8,2.6,3.2,3.4,2.2]],['M.6 37.0L5.4 42.0L4.8 44.8L1.6 48.2',[.9,1.5,1.4,.5]],['M1.2 34.8L5.4 32.8L6.6 26.4L4.8 20.6',[1.4,1.5,1.2,.15]],['M1.2 33.4L3.4 30.6L3.8 25.4L2.2 21.4',[1.0,1.1,.9,.15]]]}),
+bk=vs({fillM:['M0 44L1.8 42.4L2.2 39.6L1.4 37.8L2.6 35L2.2 30L0 21'],stroke:[['M1.6 40.6L7.0 43.6L13.4 47.0L19.0 44.6L25 41.0',[1.6,2.4,3.0,3.4,2.2]],['M1.8 38.8L7.0 38.8L11.8 34.6L12.4 26L10.8 17L10.4 9',[1.5,2.0,2.0,1.7,1.4,1.2]],['M2.2 34.6L5.4 31.8L6.4 25L4.8 17',[1.3,1.5,1.2,.15]]]});
+return c=>{const z=c.zone,ax=c.ax,y=c.y,f=c.z>0;c.fill(P);if(z!=='head')ink(c);const sh=(d,col,k='#0b0a0e')=>{c.shape(d-.0026,k);c.shape(d,col)},pipe=(q,cl)=>{c.line(I(Math.abs(q),cl),.0110,'#0b0a0e');c.line(I(Math.abs(q),cl),.0062,'#74c41c')};
+ if(kpf(c)){c.drawWeb(-1,{w:.0020,color:'#171021'});if(y<.512)c.line(Math.abs(y-.511),.0026)}
+ if(z==='torso'){const v=um(c);c.drawWeb(.425-y,{w:.0020,color:'#171021'});const s=I(.118-v+.06*ss((y-.22)/.16),v-.290+.05*ss((y-.22)/.16),y-.385);sh(s,Q);if(s<0)c.line(I(rep(y+.5*(v-.19),.017),s+.003),.0026,QD);if(!f)c.line(I(Math.abs(c.bu),y-.2),.0026);
+  sh(y-.105,K);const e=both(c,(u,q)=>sg(px(c),q),(u,q)=>bk(px(c),q));c.shape(e-.0030,GD);c.shape(e,G);if(!f||y<.12)pipe(v-.110,I(y-.12,.0-y));
+  const b=ring(y,.075,.0165);sh(b,'#2c2d33i');const w=rep(v-.02,.062);if(v>.045)sh(I(w-.021,ring(y,.074,.0215)),'#3c3c42');if(v>.045)c.line(I(Math.abs(y-.082),w-.020),.0022);if(f){const m=I(Math.abs(c.cu)-.024,ring(y,.075,.0185));sh(m,'#55565e');sh(Math.hypot(c.cu,y-.075)-.0085,G)}}
+ if(z==='arm'){const a=c.arm*.045;const s=f?sg(ax,y):bk(ax,y);const e=I(s,Math.abs(a)-.085);c.shape(e-.0030,GD);c.shape(e,G);const g=I(Math.abs(a+.002)-.034-.012*Math.sin((ax-.44)*13),I(.445-ax,ax-.640));sh(g,Q);c.line(I(Math.abs(g+.007),-1),.0022,QD);c.line(I(Math.abs(ax-.545),g+.007),.0024,QD);
+  for(const q of[.040,-.044])c.line(I(Math.abs(a-q),I(.27-ax,ax-.44)),.0026);const b=ring(ax,.668,.0135);sh(b,'#4a4c54');c.shape(I(ring(ax,.668,.0060),rep(a,.024)-.0088),M);sh(ax>.690?-1:9,'#2f2542')}
+ if(z[0]==='f'){c.fill('#2f2542');c.line(ring(F.near(ax,y,c.z)[1],.030,0),.0024)}
+ if(z==='leg'){const b=LA(c),B=b*.066,D=Math.abs(B-.0),w=.050*(1-.35*ss((-y)/.34)),s=I(D-w,-.36+.0-y+.9*Math.max(0,D-.0)*.4);c.fill(P);ink(c);const inn=I(y+.16+.35*0,-1);sh(-(y+.17-.10*Math.cos(b-1.2)),K);
+  if(y>-.62){sh(s,Q);if(s<0)c.line(I(rep(y+.4*B,.017),s+.003),.0026,QD);pipe(s-.004,y-.05)}
+  const kn=ring(y,-.505,.055);sh(kn,K);const kp=Math.hypot((B-.098)/.030,(y+.500)/.042)-1;sh(kp*.03,P);c.line(I(Math.abs(y+.545+.03*Math.cos(b-1.5)),-1),.0026,QD);
+  if(y<-.60){sh(y+.60+.03*Math.cos(b-1.5),K);for(const k of[-.68,-.76,-.84])c.line(I(Math.abs(y-k-.06*Math.cos(b-1.5)),y+.62),.0026,'#4a4a52')}
+  sh(y+.955,'#2c2c32i');if(c.z>.0)for(const k of[-.98,-1.005,-1.03])c.line(I(Math.abs(y-k),Math.abs(B-.10)-.022),.0026,'#5c5c64');sh(y+1.086,G)}
+ eyes(c,{inset:0,col:'#b8f23cw'})}})};

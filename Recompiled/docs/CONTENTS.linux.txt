@@ -1,0 +1,70 @@
+Launcher for Ultimate Spider-Man: what is in this package (Linux, 64 bit)
+
+It makes the game from the player's own USM.exe, on his PC. No mod is in it: without one the result is the original game, with wide screen and controllers.
+No file of the original game is in it, and no pictures, models, sounds or program code of it were found. Some of its short texts are: hints and names of
+functions, inside of engine/base/binkw32.dll, engine/src/rt/imports.inc.
+Free fan project, not for sale and not connected with the makers of the game. You need your own copy of the original game.
+Checked: no file is the same as one of the original, and apart from these texts no piece of 128 bytes or more of our own files is in its program or its data.
+
+Launcher, translator scripts, run time (our own work)
+  files    engine/src, engine/recipe.txt, usm-launcher
+  licence  our own files; written for this project
+
+Mod kit (our own work)
+  files    modkit (pages for the browser, guide, code examples, one example mod). Nothing of the original game or of the mod Remastered is in it
+  licence  our own files; written for this project
+
+OpenUSM, with our changes
+  from     https://gitlab.com/MrMartinIden/openusm
+  files    engine/base (base part, always on: wide screen, controllers, loader of the mods; 32 bit, is translated on the PC of the player). No part of the mod Remastered. Contains the run time of MinGW-w64 GCC
+  licence  GPL 3: whoever passes this package on must also offer the sources of this part (and of mods built from it). GCC run time: GPL 3 with the Runtime Library Exception
+           full text: licences/OpenUSM.txt
+
+Zig 0.17.1
+  from     https://ziglang.org
+  files    engine/zig (unchanged files, parts not needed left out)
+  licence  MIT; contains Clang/LLVM (Apache 2.0 with LLVM exception), headers of the GNU C library (LGPL 2.1 or later) and of Linux (GPL 2 with syscall note)
+           full text: licences/Zig.txt
+
+QuickJS-ng 0.19.0
+  from     https://github.com/quickjs-ng/quickjs
+  files    inside engine/usm-translator
+  licence  MIT
+           full text: licences/QuickJS-ng.txt
+
+SDL 3.4.22
+  from     https://libsdl.org
+  files    lib/libSDL3.so.0, engine/src/include/SDL3
+  licence  zlib
+           full text: licences/SDL.txt
+
+FFmpeg 9.1
+  from     https://ffmpeg.org
+  files    inside lib/libusmfilm.so (only the parts for Bink, MP4 and H.264, the library can be replaced)
+  licence  LGPL 2.1 or later
+           full text: licences/FFmpeg.txt
+
+DXVK 3.2.1
+  from     https://github.com/doitsujin/dxvk
+  files    lib/libdxvk_d3d9.so.0, engine/src/native
+  licence  zlib
+           full text: licences/DXVK.txt
+
+Barlow
+  from     https://github.com/jpt/barlow
+  files    fonts/
+  licence  SIL Open Font Licence 1.1
+           full text: licences/Barlow.txt
+
+Anton
+  from     https://github.com/googlefonts/AntonFont
+  files    fonts/
+  licence  SIL Open Font Licence 1.1
+           full text: licences/Anton.txt
+
+stb_truetype 1.28
+  from     https://github.com/nothings/stb
+  files    inside usm-launcher
+  licence  MIT or public domain
+
+How usmfilm is made from FFmpeg 9.1 (unchanged source from https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz): licences/usmfilm-source

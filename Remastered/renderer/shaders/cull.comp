@@ -1,0 +1,11 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+layout(local_size_x=8,local_size_y=8) in;
+void main(){ivec2 t=ivec2(gl_GlobalInvocationID.xy);ivec2 n=(F.size+63)/64;if(any(greaterThanEqual(t,n)))return;uint base=uint(t.y*n.x+t.x)*65u;vec2 a=vec2(t*64)/vec2(F.size),b=vec2(min((t+1)*64,F.size))/vec2(F.size);vec3 c[4];vec2 u[4]=vec2[4](a,vec2(b.x,a.y),b,vec2(a.x,b.y));for(int i=0;i<4;i++)c[i]=normalize(worldPos(u[i],.0001)-F.cam);vec3 pl[4];vec3 mid=normalize(c[0]+c[1]+c[2]+c[3]);for(int i=0;i<4;i++){pl[i]=normalize(cross(c[i],c[(i+1)&3]));if(dot(pl[i],mid)<0)pl[i]=-pl[i];}
+ float zn=0,zf=1;vec3 lo=vec3(1e9),hi=vec3(-1e9);for(int y=0;y<64;y+=4)for(int x=0;x<64;x+=4){ivec2 q=min(t*64+ivec2(x,y),F.size-1);float z=texelFetch(T[F.gDepth],q,0).r;zn=max(zn,z);if(z>0){zf=min(zf,z);vec3 w=worldPos((vec2(q)+.5)/vec2(F.size),z);lo=min(lo,w);hi=max(hi,w);}}
+ uint k=0;float wt[64];uint weak=0;if(zn>0){float dn=length(worldPos((a+b)*.5,zn)-F.cam)*.85-2,df=length(worldPos((a+b)*.5,zf)-F.cam)*1.15+2;for(int i=0;i<F.nlights;i++){Light l=F.lights.l[i];vec3 d=l.p-F.cam;bool in_=true;float gap=0;for(int j=0;j<4;j++)if(dot(pl[j],d)<-l.range){in_=false;break;}if(in_){vec3 e=max(max(lo-l.p,l.p-hi),vec3(0));gap=length(e);float far_=length(max(abs(lo-F.cam),abs(hi-F.cam)));if(length(e)>l.range+.3+.012*far_)in_=false;}float r=length(d);if(in_&&r+l.range>dn&&r-l.range<df){
+  /* a full tile keeps the 64 that matter most: before, the last ones of the list fell out and a sign lost its light in single tiles */
+  float g=1-min(gap/l.range,1.),w=dot(l.col,vec3(.3,.5,.2))*g*g*(l.kind==2?11.:l.kind==3?4.:7.);
+  if(k<64){F.tiles.u[base+1+k]=uint(i);wt[k]=w;if(w<wt[weak]||k==0)weak=k;k++;}
+  else if(w>wt[weak]){F.tiles.u[base+1+weak]=uint(i);wt[weak]=w;for(uint j=0;j<64;j++)if(wt[j]<wt[weak])weak=j;}}}}F.tiles.u[base]=k;}

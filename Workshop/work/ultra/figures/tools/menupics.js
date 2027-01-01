@@ -1,0 +1,40 @@
+'use strict';const USM_ROOT=require('../../../../root.js');
+if(require.main===module)require('./low.js')();
+// node menupics.js <spider/id,venom/id,...|all> : puts the reworked costumes together as the game of today reads them and renews their menu pictures.
+// Result: stage\suits\<figure>\<id>\ = every file of the costume, with today\body.dds, eye.dds, parts.dds and new preview, icon, hud, portrait, preview_face, icon_face.
+// The scripts that made the pictures are used as they are; only their folders are redirected here, so nothing is written into the game.
+const fs=require('fs'),P=require('path'),M=require('module'),R0=P.resolve(__dirname,'..').replace(/\\/g,'/')+'/',W=(USM_ROOT+'work/'),G=(USM_ROOT+'test-game/mods/suits/'),ST=R0+'stage/suits/';
+const js=M._extensions['.js'];M._extensions['.js']=(m,f)=>{const n=f.replace(/\\/g,'/');if(!n.startsWith(W+'suits'))return js(m,f);let s=fs.readFileSync(f,'utf8').replace(/^#!.*/,'').split((USM_ROOT+'test-game/mods/suits')).join(ST.slice(0,-1)).split((USM_ROOT+'work/suits/cardpictures/')).join(R0+'stage/tmp/');
+ if(n.endsWith('miles/tools/portrait.js'))s=s.replace(/OUT=__dirname[^;]*;/,()=>"OUT='"+ST+"';").replace("const x=require('./poses.js').load(id)",()=>"const x=require('"+W+"suits3/mask/tools/look.js').load(id,{dir:IN+f+'/'+id+'/'})").replace("if(in_(t[0])+in_(t[1])+in_(t[2])>=2)keep.push(i)",()=>"if(m.f==='spider'&&m.n<9000?[0,1,2].every(k=>m.W[t[k]].reduce((s,[b,w])=>s+(near.has(b)?w:0),0)>(+process.env.NECK||.9)):in_(t[0])+in_(t[1])+in_(t[2])>=2)keep.push(i)")/* Spider-Man: only the head itself, no scraps of the neck that stick out as bumps */.replace(/writeFileSync\(__dirname\+'\/contactsheet.png'/,"writeFileSync('"+R0+"stage/portraits.png'");m._compile(s,f)};
+fs.mkdirSync(ST,{recursive:true});fs.mkdirSync(R0+'stage/tmp',{recursive:true});
+const link=(a,b)=>{if(!fs.existsSync(b))fs.symlinkSync(P.resolve(a),P.resolve(b),'junction')};link(G+'_base',ST+'_base');for(const f of['spider','venom','carnage'])fs.mkdirSync(ST+f,{recursive:true});
+// new costumes start from the files of the costume they share the figure with; their finished files go to new\<id>\
+const NEW=require('./newsuits.js'),isNew=a=>{const i=a.split('/')[1];return a.startsWith('spider/')&&NEW[i]&&NEW[i].mesh&&!fs.existsSync(G+a)&&i},GA=a=>isNew(a)?G+'spider/'+NEW[isNew(a)].mesh:G+a;
+const ready=Object.keys(NEW).filter(i=>NEW[i].mesh&&fs.existsSync(R0+'baked/spider/'+i+'/today/body.dds')&&!fs.existsSync(G+'spider/'+i)).map(i=>'spider/'+i);for(const f of['spider','venom','carnage'])for(const i of fs.readdirSync(G+f)){const b=R0+'baked/'+f+'/'+i+'/';if(fs.existsSync(f==='spider'?b+'today/body.dds':b+'body.dds'))ready.push(f+'/'+i)}
+const list=process.argv[2]==='all'?ready:process.argv[2].split(',').map(a=>a.includes('/')?a:'spider/'+a);
+for(const a of list){const d=ST+a+'/',b=R0+'baked/'+a+'/';if(fs.existsSync(d)&&fs.lstatSync(d.slice(0,-1)).isSymbolicLink())fs.unlinkSync(d.slice(0,-1));fs.mkdirSync(d,{recursive:true});for(const n of fs.readdirSync(GA(a))){if(isNew(a)&&n==='damage')continue;fs.rmSync(d+n,{force:true,recursive:true});fs.cpSync(GA(a)+'/'+n,d+n,{recursive:true})}if(isNew(a))fs.copyFileSync(R0+'new/'+isNew(a)+'/suit.ini',d+'suit.ini');
+ const put=(from,n)=>{if(fs.existsSync(from)&&fs.existsSync(d+n)){fs.rmSync(d+n);fs.copyFileSync(from,d+n)}};if(a.startsWith('spider')){put(b+'today/body.dds','body.dds');put(b+'today/eye.dds','eye.dds');if(!fs.existsSync(R0+'suits/'+a+'.parts/parts.mesh'))/* that picture belongs to the new parts, not to those of today */put(b+'parts.dds','parts.dds')}else for(const n of['body','eye','mouth'])put(b+n+'.dds',n+'.dds')}
+// all other costumes: links, so the folder is complete for a test copy of the game
+for(const f of['spider','venom','carnage'])for(const i of fs.readdirSync(G+f))link(G+f+'/'+i,ST+f+'/'+i);
+const look=require(W+'suits3/mask/tools/look.js'),{Q,R,L,imageOne}=look,{dds}=require(W+'suitart/kernel/bakeout.js'),OLD=f=>L.decodeDDS(fs.readFileSync(f));
+const small=(t,s)=>{const k=t.w/s,d=new Float32Array(s*s);for(let y=0;y<s;y++)for(let x=0;x<s;x++){let c=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++)c+=t.data[((y*k+j)*t.w+x*k+i)*4+3];d[y*s+x]=c/k/k}return d};
+const AT={};
+for(const a of list){const[f,id]=a.split('/'),d=ST+a+'/',t0=Date.now();if(/^(usm_|arachno_man|peter_parker|peter_hooded|peter_backpack)/.test(id)){console.log(a,'own model: not here');continue}
+ const get=bare=>{if(f==='spider')return look.load(id,{dir:d,bare});const m=Q.load(f);return{m,o:imageOne.dress(m,AT[f]=AT[f]||imageOne.atlas(m),f,id)}};
+ const x=get(false),PO=imageOne.POSE[f]||[['usmCrchIdl',0,15,-14],['usmSwingExitNorm1',12,-25,-10],['usmJmp2Lnd',4,32,-10]],SK=f==='spider'?'ULTIMATE_SPIDERMAN':f.toUpperCase();
+ // the pose of the old preview is found by its outline
+ const ref=small(OLD(GA(a)+'/preview.dds'),128);let best=[1e9,0];PO.forEach(([an,fr,yaw,pitch],k)=>{const q=Q.posed(x.m,SK+'_'+an,fr),c=Q.fit(x.m,q,yaw,pitch,1024,1024,.012),im=R.view(x.m,{...x.o,posed:q,yaw,pitch,w:128,h:128,ss:2,line:1.3,alpha:true,...c});let e=0;for(let i=0;i<128*128;i++)e+=Math.abs(im.data[i*4+3]-ref[i]);if(e<best[0])best=[e,k]});
+ const has=n=>fs.existsSync(GA(a)+'/'+n),keep={};for(const n of['icon','hud'])if(!has(n+'.dds'))keep[n]=1;
+ imageOne.shot(x.m,x.o,d+'preview.dds',best[1],d+'icon.dds');
+ if(has('preview_face.dds')){const T=R0+'stage/tmp/',y=get(true);imageOne.shot(y.m,y.o,T+'face.dds',best[1],T+'icon_f.dds');const A=OLD(d+'preview.dds'),B=OLD(T+'face.dds'),S=1024,old=fs.readFileSync(GA(a)+'/preview_face.dds');
+  if(old.toString('latin1',32,36)!=='FACE')throw Error('no FACE '+a);const[X,Y,w,h]=[0,1,2,3].map(i=>old.readUInt32LE(36+i*4)),im={w,h,data:new Uint8Array(w*h*4)};for(let v=0;v<h;v++)im.data.set(B.data.subarray(((v+Y)*S+X)*4,((v+Y)*S+X+w)*4),v*w*4);
+  fs.rmSync(d+'preview_face.dds');dds(im,d+'preview_face.dds','BC3_UNORM');const n=fs.readFileSync(d+'preview_face.dds');n.write('FACE',32,'latin1');[X,Y,w,h].forEach((v,i)=>n.writeUInt32LE(v,36+i*4));fs.writeFileSync(d+'preview_face.dds',n);
+  if(has('icon_face.dds')){fs.rmSync(d+'icon_face.dds');fs.copyFileSync(T+'icon_f.dds',d+'icon_face.dds')}}
+ for(const n of fs.readdirSync(d))if(n.endsWith('.png')||keep[n.replace('.dds','')])fs.rmSync(d+n);
+ for(const n of fs.readdirSync(d))if(n.endsWith('.dds')&&has(n)&&fs.statSync(d+n).size!==fs.statSync(GA(a)+'/'+n).size)console.log('  other size than in the game:',a,n,fs.statSync(GA(a)+'/'+n).size,fs.statSync(d+n).size);
+ process.argv.splice(2,99,f,id,'--renew','--via='+ST);const pf=W+'suits3/miles/tools/portrait.js';delete require.cache[require.resolve(pf)];if(has('portrait.dds'))require(pf);
+ if(isNew(a)){const t=OLD(d+'preview.dds'),k=t.w/128,o=new Uint8Array(128*128*4);for(let y=0;y<128;y++)for(let x=0;x<128;x++)for(let p=0;p<4;p++){let c=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++)c+=t.data[((y*k+j)*t.w+x*k+i)*4+p];o[(y*128+x)*4+p]=c/k/k}const old=fs.readFileSync(GA(a)+'/shape.dds').subarray(0,128);fs.rmSync(d+'shape.dds');dds({w:128,h:128,data:o},d+'shape.dds','BC3_UNORM');const h=fs.readFileSync(d+'shape.dds');fs.writeFileSync(d+'shape.dds',Buffer.concat([old,h.subarray(128,16512)]));for(const n of fs.readdirSync(d))if(/\.(dds|ini)$/.test(n))fs.copyFileSync(d+n,R0+'new/'+isNew(a)+'/'+n)}
+ console.log(a,'pose',best[1],((Date.now()-t0)/1000).toFixed(0)+' s')}
+// sheet: preview, icon, face icon, portrait of today above, new below
+const cell=(f,s)=>{const d=new Uint8Array(s*s*4).fill(255);if(!fs.existsSync(f))return{w:s,h:s,data:d};const t=OLD(f),k=t.w/s,K=Math.max(1,k|0);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const c=[0,0,0];for(let j=0;j<K;j++)for(let i=0;i<K;i++){const o=(((y*k|0)+j)*t.w+(x*k|0)+i)*4,A=/preview|portrait|hud/.test(f)?t.data[o+3]/255:1;for(let q=0;q<3;q++)c[q]+=(t.data[o+q]*A+[98,91,150][q]*(1-A))/K/K}for(let q=0;q<3;q++)d[(y*s+x)*4+q]=c[q]}return{w:s,h:s,data:d}};
+if(list.length<=12)fs.writeFileSync(R0+'out/menu_pictures.png',L.encodePNG(R.sheet(list.flatMap(a=>[GA(a),ST+a].map(r=>['preview','icon','icon_face','hud','portrait'].map(n=>cell(r+'/'+n+'.dds',256)))))));

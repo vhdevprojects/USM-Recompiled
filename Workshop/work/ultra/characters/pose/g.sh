@@ -1,0 +1,1 @@
+gcc -m32 -O1 -fno-builtin -fno-math-errno -ffreestanding -fno-pie -fno-stack-protector -mno-sse -mfpmath=387 -nostdlib -static -no-pie -Wl,-Ttext=0x20000000 -w poseg.c -o poseg && ./poseg /g/USM.exe d/EDDIE_BROCK.skel d/EB_Idl.anim - d/eddie_own.out 9; echo exit $?

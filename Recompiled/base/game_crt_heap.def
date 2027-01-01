@@ -1,0 +1,8 @@
+LIBRARY msvcr71.dll
+EXPORTS
+game_crt_malloc == malloc
+game_crt_realloc == realloc
+game_crt_free == free
+game_crt_aligned_malloc == _aligned_malloc
+game_crt_aligned_free == _aligned_free
+game_crt_msize == _msize

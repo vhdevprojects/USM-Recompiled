@@ -1,0 +1,2 @@
+// Secret War (2004, Dell'Otto; game version 2018): black base, narrow slanted white-silver lenses. Sources: refs/C.json
+module.exports={web:{kind:'slight',width:.0024,grid:{head:16,headRing:.046}},lens:{outline:'M.0240 .6300L.0540 .6500L.0960 .6740L.1010 .6600L.0830 .6370L.0520 .6240Z',corners:[0,2,3],scale:[1,1],move:[0,0],frame:.0040,frameTop:.003,inset:0,rim:.0008,depth:.0008,curve:.3,kind:'curved'}};

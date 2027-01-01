@@ -1,0 +1,3 @@
+// Advanced Suit (2018): white spider with long straight lower legs, navy, wide web, brow. Sources: refs/A.json
+module.exports={colors:{'#5a62f0':'#2b3f86'},web:{kind:'slight',loose:1.7,width:.0028},
+sign:{raise:1,front:{y:.385,shape:{fillM:['M0 5.2L1.0 5.0L1.5 4.0L1.3 2.8L2.3 1.2L2.9 -1.0L2.5 -4.6L1.5 -9.0L0 -12.6'],stroke:[['M1.2 3.4L6.8 6.6L11.4 7.0L16.4 4.2',[1.1,1.5,1.5,.5]],['M1.4 2.4L7.4 4.2L11.8 2.6L14.4 -2.4',[1.1,1.5,1.4,.3]],['M1.6 1.2L6.8 1.2L10.2 -2.6L10.0 -14.0L8.8 -27.0',[1.1,1.5,1.5,1.2,.25]],['M1.7 -.2L4.6 -.8L6.3 -4.6L6.0 -14.0L4.8 -22.0',[1.0,1.3,1.35,1.05,.25]]]}}},lens:{outline:'mcu',scale:[.92,.84],move:[.003,0],frame:.0048,frameTop:.0110,tip:[.113,.716],inset:0,rim:.0013,depth:.0010,curve:.3,kind:'mesh'}};

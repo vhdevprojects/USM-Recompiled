@@ -1,0 +1,9 @@
+// Kumo Suit (Marvel's Spider-Man 2, 2023): tall steep flat eyes like a painted noh mask with two pupils each, solid small spider in the upper rhombus, dense feather pattern on the shoulders. Source: refs/B.json
+const B=require('./_b.js');
+module.exports={oldEyes:false,material:'cloth',web:{kind:'flat'},sign:{raise:.4},lens:{rim:.0010,depth:0,curve:.15,kind:'flat'},
+// lines on the white hat and scarf stronger
+parts:(im)=>{const d=im.data;for(let i=0;i<d.length;i+=4){const a=Math.max(d[i],d[i+1],d[i+2]),b=Math.min(d[i],d[i+1],d[i+2]);if(a>110&&a<232&&a-b<40){const k=1-.42*Math.min(1,(232-a)/45);d[i]*=k;d[i+1]*=k;d[i+2]*=k}}},
+paint:(T,old)=>{const{I,ink,front}=T,TC='#3a0c0c',R='#cc3226',sp=T.V.shape({sym:true,scale:.01,at:[0,.366],pad:.02,fillM:['M0 1.6L.8 1.1L.7 .3L1.1 -.8L.7 -2.2L0 -2.9'],stroke:[['M.5 .8L1.9 2.2L1.5 4.0',[.45,.5,.12]],['M.6 .4L2.5 .9L3.0 2.4',[.45,.5,.12]],['M.7 -.2L2.4 -.7L2.6 -2.2',[.45,.5,.12]],['M.7 -.7L1.8 -1.9L1.5 -3.6',[.45,.5,.12]]]});
+ const eye=B.eye(T,{le:['M.0190 .5900L.0215 .622L.036 .658L.060 .687L.0860 .7000L.0930 .676L.088 .645L.066 .612L.040 .592Z',[0,4]],wide:.0062,base:R,rim:'#2a2626',rimHi:'#6a6460',white:'#efe9dcw',after:(c,e,r,u,y)=>{c.shape(I(e,-e-.0040),'#d8d0c0w');for(const[a,b]of[[.0690,.6640],[.0440,.6190]]){const d=Math.hypot(u-a,y-b);c.line(I(Math.abs(d-.0165),e),.0016,'#5a5048');c.shape(I(d-.0072,e),'#77787aw');c.shape(I(d-.0036,e),'#16161aw')}}});
+ return c=>{c.own=true;old.paint(c);const z=c.zone;if(z==='torso'&&c.z>0){const e=front(c,()=>sp(c.cu,c.y));c.shape(e,'#1b1420')}
+  if(z==='arm'&&c.ax<.36||z==='torso'&&c.ax>.150&&c.y>.40){const v=(c.ax-.150)/.021,a=(z==='arm'?c.arm*.045:(c.z>0?1:-1)*(.50-c.y));for(const h of[0,1]){const n=Math.floor(v)-h,t=v-n,w=((a/.0150+(n&1)*.5)%1+1)%1-.5;c.shape(I(Math.abs(w)*.0150-.0062*Math.sin(Math.PI*Math.min(1,.28+t*.40)),I((t-1.75)*.02,z==='arm'?c.ax-.345+.012*Math.cos(c.arm*3):-1)),h?'#1d0f12':'#2a1416',{line:.0016,lineColor:'#8c2a22'})}}eye(c)}}};

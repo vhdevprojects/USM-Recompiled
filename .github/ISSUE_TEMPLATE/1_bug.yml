@@ -1,0 +1,70 @@
+name: Bug report
+description: Something crashes, looks wrong or does not work.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping! Please report one problem per issue.
+        **Never attach files of the game**, such as `USM.exe` or anything from `data`.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The launcher shows it. Please also name the version of the Remaster mod, or write "without the mod".
+      placeholder: Launcher 1.0.0, Remaster 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows 11, Windows 10, Steam Deck, Linux]
+    validations:
+      required: true
+  - type: input
+    id: graphics
+    attributes:
+      label: Graphics card and driver
+      placeholder: "Example: GeForce RTX 3060, driver 580.00"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options: [Launcher or setup, Starting the game, In the game, Menus, Mods or mod kit, Somewhere else]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Start the game with the costume ...
+        2. Go to ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        In the folder of the launcher: `userdata/run.log` and `usm_modern.log`. If the setup failed: the text files in `build/log`, nothing else from `build`.
+        **Logs contain folder paths, often with your user name (`C:\Users\NAME` or `/home/NAME`). Open them in a text editor and replace the name before you attach them.** Everything here is public.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you send
+      options:
+        - label: No files of the original game are attached, and I do not ask for or link to copies of it.
+          required: true

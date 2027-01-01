@@ -1,0 +1,14 @@
+FROM alpine:3.24
+
+RUN apk add --no-cache \
+    wine \
+    cmake \
+    bash \
+    && apk info -L llvm22-libs mesa | grep '^usr/' | sed 's|^|/|' | xargs rm -f \
+    && rm -rf /var/cache/apk/*
+
+ENV WINE=wine \
+    WINEDEBUG=-all
+
+WORKDIR /app
+

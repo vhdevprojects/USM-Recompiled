@@ -1,0 +1,48 @@
+# How the launcher makes the game from the player's own USM.exe. Read by src/engine.cpp. build.js only puts the name in (number and checksum of the sources).
+# translate=SCRIPT ARGUMENTS|SECONDS   runs in build/tr, one after the other. @mods = the places the switched on mods name.
+# seconds, link: on the PC this was written on, only the first guess for the remaining time. space: MB.
+name=@name
+exe=d31ff9ce63b43e17b8c12d125fe901d5cc101f0655253b2e636482a4db664719|5636096
+translate=discover.js|21
+translate=gen2.js ../@out hooks=507690,540380,770360 @mods|100
+mod.find=moddisc.js @dll @img
+mod.find=modimg.js @dll @img/seed.json 01000000 @img/seed
+mod.find=MODIMG=@img/seed moddisc.js @dll @img 65536
+mod.places=addplaces.js
+mod.image=modimg.js @dll @funcs @base @img @name @before
+mod.file=mkimg.js @img @img/image
+mod.imports=mkmodimp.js @img @engine/sys @img/imports.c @others
+mod.tables=mkmods.js ../out/mods.c @all
+mod.folder=Ultimate Spider-Man.img
+mod.translate=gen2.js ../@out|45
+# mod.: for the DLL of a mod. image: its data at a fixed address, file: the same as the game reads it, imports, translate, tables: the list of all (also if there is none).
+# mod.folder: where the game looks for the data. @img = folder of the mod in build/out, @before and @others = those of other mods.
+# size: MB of C. compile: seconds for one MB, one process. memory: MB for one process
+base=1.0.0
+mods=code
+parts=24
+game.parts=1
+mod.parts=1
+game.size=81
+mod.size=3
+size=78
+compile=4.2
+link_seconds=2
+space=1200
+memory=700
+
+# setup.known: checksums of the setup steps of our own mod (mod/sum.js). Those of other mods run only after the player said yes. They are in mod.json of that mod
+setup.known=4997f70cb66e7bd09aa314a318c8c4c53b9285ca56799f9faeaf8a0eb6a24ef8 320b0eb4056a06923934838c7fbad31f1d39b935ad0413a9bc6de4959908abc3
+
+# Real full screen of the 64 bit program (host64.ini, src/host64.h): 1 = the launcher writes the file. Off until it is tested
+host64.FullScreen=0
+
+target=x86_64-windows-gnu
+flags=-DMODDED -O2 -g0 -fomit-frame-pointer -fno-stack-protector -fno-math-errno -w -std=gnu17 -fno-strict-aliasing -fwrapv -ffp-contract=off -fno-sanitize=all -DHAVE_IO -I@src/rt -I@src/sys -I@src/include
+flags.game=-DPC24
+flags.gen=-DDLLCODE
+sources=@src/rt/choice.c @src/rt/core.c @src/rt/d3dload.c @src/rt/dxdiag.c @src/rt/guest_bink.c @src/rt/guest_d3d9.c @src/rt/guest_dxgi.c @src/rt/hdr_vk.c @src/rt/hooks_left.c @src/rt/host64.c @src/rt/mod.c @src/rt/modrt.c @src/rt/native.c @src/rt/nativemod.c @src/rt/prof.c @src/rt/restart.c @src/sys/crt.c @src/sys/dinput.c @src/sys/dsound.c @src/sys/hidpad.c @src/sys/imports.c @src/sys/kern.c @src/sys/kern_ext.c @src/sys/mem.c @src/sys/plat.c @src/sys/sys_d3dx.c @src/sys/sys_gdi.c @src/sys/user.c @src/sys/vrr.c
+link=@src/icon/game.res -Wl,--subsystem,windows -Wl,--stack,8388608 -ld3d9 -luser32 -lgdi32 -ladvapi32 -lwinmm -lole32 -lws2_32 -lpsapi -lshell32
+run=
+out=Ultimate Spider-Man.exe
+

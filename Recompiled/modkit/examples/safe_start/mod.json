@@ -1,0 +1,8 @@
+{
+  "id": "safe_start",
+  "name": "Example: Safe start",
+  "version": "1.0.0",
+  "base": "1.0",
+  "priority": 100,
+  "dll": { "win32": "safe_start.dll" }
+}

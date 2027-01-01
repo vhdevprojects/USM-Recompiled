@@ -1,0 +1,5 @@
+// Classic Suit (Ultimate Comics Spider-Man, 2011): black with blue light, big egg shaped lenses in a flat red rim, on the back one large red spider under a webbed yoke. Source: refs/B.json (comic cover shows the back)
+const B=require('./_b.js');
+module.exports={oldEyes:false,material:'cloth',tone:false,web:{kind:'flat',loose:1,width:.0028},colors:{'#424a65i':'#2a3044i'},sign:{raise:1},lens:{rim:.0006,depth:.0004,curve:.35,kind:'curved'},
+paint:(T,old)=>{const R='#d8322f',K='#2a3044i',{I}=T,e2=T.em('miles',1.55,.275),eye=B.eye(T,{le:['M.0230 .632L.0290 .652L.045 .672L.071 .689L.0980 .6930L.1090 .672L.106 .643L.088 .619L.062 .608L.037 .612Z',[]],wide:.0098,base:K,web:{w:.0028,color:R,...{head:12,headRing:.050}},rim:R,white:'#f3f6f8w',shade:'#aab6c8w'});
+ return c=>{c.own=true;B.webs(c,(d,o)=>[[d,c.zone==='head'?{...o,...{head:12,headRing:.050}}:o]],()=>old.paint(c));if(c.zone==='torso'&&c.z<=0&&c.y<.49){const d=.398-c.y+.32*Math.max(0,.055-Math.abs(c.bu))*-1+.10*Math.abs(c.bu);c.fill(K);T.ink(c);c.shape(d-.0125,R,{line:.0040});c.shape(d,K,{line:.0040});c.drawWeb(d,{w:.0028,color:R});const e=T.back(c,e2);c.shape(e-.0045,'#12141b');c.shape(e,R)}eye(c)}}};

@@ -1,0 +1,2 @@
+// Black Suit, second stage (Marvel's Spider-Man 2, 2023): glossy black, wedge-like drop lenses without rim. Sources: refs/C.json
+module.exports={material:'symbiote',web:{kind:'flat'},sign:{raise:.8},lens:{outline:'M.0180 .6330L.0440 .6540L.0800 .6790L.1140 .7040L.1160 .6720L.1010 .6370L.0720 .6160L.0400 .6140Z',corners:[0,3],scale:[1,1],move:[0,0],frame:.003,frameTop:0,inset:0,rim:.0012,depth:.0012,curve:.35,kind:'curved'}};

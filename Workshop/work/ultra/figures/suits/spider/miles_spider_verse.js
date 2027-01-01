@@ -1,0 +1,7 @@
+// Into the Spider-Verse Suit (2018): blue black base, pale grey hairline web, red only as ragged sprayed shoulder caps. Source: refs/B.json (film model sheet)
+const B=require('./_b.js');
+module.exports={oldEyes:false,material:'cloth',tone:false,web:{kind:'flat',loose:1,width:.0020,color:'#8d93a3'},colors:{'#2c3b74i':'#1f2742i','#7482b4':'#8d93a3','#6f8bf0':'#34436f'},sign:{raise:.3},lens:{rim:.0004,depth:0,curve:.25,kind:'flat'},
+paint:(T,old)=>{const R='#ea332c',{I}=T,eye=B.eye(T,{le:['M.0160 .634L.026 .655L.046 .675L.076 .687L.1080 .6920L.1100 .662L.101 .632L.081 .611L.056 .603L.032 .612Z',[4]],wide:.0088,base:'#1f2742i',web:{w:.0017,color:'#8d93a3'},rim:R,inner:'#7a3f9a',white:'#fbfbfdw',after:(c,e,r,u,y)=>{const g=c.fu*.9+(y-.65)*.5;for(const[q,w,k]of[[.030,.0050,'#dff4fbw'],[.048,.0036,'#fbe4f2w'],[-.052,.0050,'#e4e2fbw'],[-.034,.0034,'#e2f7ecw']])c.shape(I(e+.003,Math.abs(g-q)-w),k)}});
+ return c=>{c.own=true;const z=c.zone,ax=c.ax,ra=.010*Math.sin(c.arm*9+ax*40)+.007*Math.sin(c.arm*23)+.004*Math.sin(c.arm*51+c.z*200),rt=.007*Math.sin(c.y*160)+.005*Math.sin(c.y*370+1);
+  const cap=z==='torso'?I(.146+rt-ax,.408+.5*rt-c.y):z==='arm'&&ax<.6?I(ax-.262+ra,(k=>(.408+.5*rt-c.y)*(1-k)+(Math.abs(c.arm)*.045-.070+ra*.6)*k)(T.ss((ax-.185)/.075))):-9;B.shapes(c,(d,k)=>k===R?I(d,cap):d,()=>old.paint(c));
+  if(z==='arm'&&ax<.40){const q=.0085,i=Math.round(ax/q),j=Math.round(c.arm*.045/q),h=Math.abs(Math.sin(i*12.9+j*78.2)*43758.5)%1;c.shape(I(Math.hypot(ax-i*q,c.arm*.045-j*q)-.0030*h*Math.max(0,1-Math.abs(cap)/.03),-cap),R)}eye(c)}}};

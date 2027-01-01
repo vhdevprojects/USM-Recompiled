@@ -1,0 +1,2 @@
+// Classic Suit (Marvel's Spider-Man 2018): slim silver spider, clear blue, brow. Sources: refs/A.json
+module.exports={belt:'v',red:{arm:.056},web:{kind:'slight',loose:1.6,width:.003},sign:{raise:1,front:{shape:'raimi',scale:.80,y:.40},color:'#c9ced6w',backColor:'#d8372fs'},lens:{outline:'mcu',scale:[.94,.92],move:[.003,0],frame:.0060,frameTop:.0055,tip:[.113,.705,.45],inset:0,rim:.0014,depth:.0010,curve:.3,kind:'mesh'}};

@@ -1,0 +1,13 @@
+{
+  "latest": "1.0.0",
+  "remaster": [
+    {
+      "version": "1.0.0",
+      "page": "https://archive.org/details/ultimate-spider-man-recompiled-remaster",
+      "url": "https://archive.org/download/ultimate-spider-man-recompiled-remaster/USM_Remaster_v1.0.0.7z",
+      "size_bytes": 1844329702,
+      "sha256": "54ddd8289d6ac86f9a70b12e342dfb28f6d645dca0957b695c2b23309c6a10ca",
+      "changelog": "First public version."
+    }
+  ]
+}

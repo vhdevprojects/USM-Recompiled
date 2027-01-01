@@ -1,0 +1,136 @@
+#pragma once
+
+#include "charcomponentbase.h"
+
+#include "charcompressor.h"
+#include "fixedstring.h"
+#include "float.hpp"
+#include "nal_system.h"
+
+struct vector3d;
+
+struct ArbitraryPOCharComp : CharComponentBase {
+    struct BoneData {
+        tlFixedString field_0;
+        uint16_t field_20;
+        uint16_t field_22;
+        int16_t field_24;
+        int16_t field_26;
+        uint16_t field_28;
+        uint16_t field_2A;
+        int field_2C;
+    };
+
+    struct PerSkelData {
+        uint32_t field_0;
+        int field_4;
+        int field_8;
+        int field_C;
+        nalVector4 *field_10;
+        nalVector3 *field_14;
+        BoneData *field_18;
+        int *field_1C;
+    };
+
+    struct StdPoseData {
+        int field_0;
+        int field_4;
+        int field_8;
+        int field_C;
+        nalVector4 field_10[1];
+    };
+
+    struct PerInstData {
+        int field_0;
+        int field_4;
+        int field_8;
+        int field_C;
+        uint8_t *field_10;
+        uint8_t *field_14;
+        uint8_t *field_18;
+        CharEntropyDecoder::CharChannelDecoder field_1C;
+        int field_24;
+        uint8_t *field_28;
+        int field_2C;
+        StdPoseData *field_30;
+        const PerSkelData *field_34;
+        int *field_38;
+
+        PerInstData(const void *, uint8_t *a3);
+    };
+
+    ArbitraryPOCharComp();
+
+    void BlendPoseData(void *a1, uint32_t a2, Float a3, const void *a4, const void *a5, uint32_t a6, uint32_t a7);
+
+    //virtual
+    const void *_ApplyPublicPerSkelDataOffset(uint32_t a1, const void *a2);
+
+    //virtual
+    int _ApplyPublicPerAnimDataOffset(uint32_t a1, const void *a2);
+
+    //virtual
+    nalPositionOrientation *_GetTrajectoryData(nalPositionOrientation *, uint32_t, const void *, const void *);
+
+    //virtual
+    void _BuildBoneMatrices(nalMatrix4x4 *, uint32_t, void const *, void const *);
+
+
+    //virtula
+    int _GetSizeOfPerInstData(uint32_t a1, const void *a2, const void *a3, const void *a4, const void *a5,
+                              const void *a6, bool a7);
+
+    //virtual
+    int _GetAlignOfPerInstData(uint32_t a1, const void *a2, const void *a3, const void *a4, const void *a5,
+                               const void *a6, bool a7);
+
+    //virtual
+    void _BuildPerInstData(void *a1, uint32_t a2, const void *a3, const void *a4, const void *a5, const void *a6,
+                           const void *a7, bool a8);
+
+    //virtual
+    void _DestroyPerInstData(void *a1, uint32_t a2, const void *a3, const void *a4);
+
+    //virtual
+    bool _WillMapToComponentData(uint32_t a2, uint32_t a3, uint32_t a4);
+
+    //virtual
+    void _CalcPoseDataDirect(void *a1, uint32_t a2, Float a3, Float a4, const nalComp::nalCompAnim *a5, const void *a6,
+                             const void *a7, const void *a8, void *a9);
+
+    //virtual
+    void _CalcPoseDataRemapped(void *a1, uint32_t a2, Float a3, Float a4, const nalComp::nalCompAnim *a5,
+                               const void *a6, uint32_t a7, uint32_t a8, const void *a9, const void *a10, void *a11);
+
+    //virtual
+    void _BlendPoseData(void *a1, uint32_t a2, Float a3, const void *a4, const void *a5);
+
+    //virtual
+    void _SkelPoseProcess(uint32_t a1, void *a2, void *a3);
+
+    //virtual
+    void _SkelPoseRelease(uint32_t a1, void *, void *a3);
+
+    //virtual
+    void _AnimProcess(uint32_t, void *, void *, const void *);
+
+    //virtual
+    void _AnimRelease(uint32_t, void *, void *, const void *);
+
+    //virtual
+    void _CopyPoseExtraData(void *a1, uint32_t a2, const void *a3);
+
+    //virtual
+    void _PoseDataFree(uint32_t, void *);
+
+    //virtual
+    int _GetDomain() const;
+
+    //virtual
+    uint32_t _GetPoseTypeID() const;
+
+    //virtual
+    void _CopyPoseDataToNothing(void *a1, uint32_t a2, const void *a3);
+};
+
+extern void ArbitraryPOCharComp_patch();

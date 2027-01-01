@@ -1,0 +1,25 @@
+// node modimg.js STRIPPED.dll SYMBOLS.dll BASE OUTDIR [NAME [FOLDER OF ANOTHER MOD ..]] : a mod DLL as a flat image at a fixed guest address, with the list of its functions,
+// NAME: the name other mods import it by, standard is the name of the file.
+// relocated places and imports. out: mod.img, mod.json. In place of SYMBOLS.dll a funcs.json of mkfuncs.js can be given.
+const fs=require('fs');const[,,A,S,BB,OUT,NAME,...DEP]=process.argv;let pseudo=null;const base=parseInt(BB,16);const b=fs.readFileSync(A);fs.mkdirSync(OUT,{recursive:true});
+function head(b){const pe=b.readUInt32LE(60),n=b.readUInt16LE(pe+6),oh=b.readUInt16LE(pe+20),sec=[];for(let i=0;i<n;i++){const o=pe+24+oh+i*40;sec.push({name:b.toString('latin1',o,o+8).replace(/\0+$/,''),vs:b.readUInt32LE(o+8),va:b.readUInt32LE(o+12),rs:b.readUInt32LE(o+16),ro:b.readUInt32LE(o+20)})}
+ return{pe,n,sec,ep:b.readUInt32LE(pe+40),ib:b.readUInt32LE(pe+52),size:b.readUInt32LE(pe+80),dir:i=>[b.readUInt32LE(pe+24+96+8*i),b.readUInt32LE(pe+28+96+8*i)],sym:b.readUInt32LE(pe+12),nsym:b.readUInt32LE(pe+16)}}
+const h=head(b);const img=Buffer.alloc(h.size);b.copy(img,0,0,0x400);for(const s of h.sec)b.copy(img,s.va,s.ro,s.ro+Math.min(s.rs,s.vs||s.rs));
+const rel=[];{let[r,sz]=h.dir(5);const e=r+sz;while(r<e){const pg=img.readUInt32LE(r),n=img.readUInt32LE(r+4);if(!n)break;for(let k=8;k<n;k+=2){const v=img.readUInt16LE(r+k);if(v>>12===3){const a=pg+(v&4095);img.writeUInt32LE((img.readUInt32LE(a)-h.ib+base)>>>0,a);rel.push(a+base)}}r+=n}}
+const imp=[];{let d=h.dir(1)[0];const st=p=>img.toString('latin1',p,img.indexOf(0,p));for(;img.readUInt32LE(d+12);d+=20){const dll=st(img.readUInt32LE(d+12));let t=img.readUInt32LE(d+16),o=img.readUInt32LE(d)||t;for(let v;v=img.readUInt32LE(o);o+=4,t+=4)imp.push({iat:t+base,dll,name:v>>>31?'#'+(v&65535):st(v+2)})}}
+const exp=[];{const[e,sz]=h.dir(0);if(sz){const st=p=>img.toString('latin1',p,img.indexOf(0,p));const n=img.readUInt32LE(e+24),f=img.readUInt32LE(e+28),nm=img.readUInt32LE(e+32),od=img.readUInt32LE(e+36);for(let i=0;i<n;i++)exp.push({name:st(img.readUInt32LE(nm+4*i)),a:base+img.readUInt32LE(f+4*img.readUInt16LE(od+2*i))})}}
+const tx=h.sec.find(s=>s.name==='.text');const fn=new Map(),other=new Map();
+if(/\.json$/i.test(S)){const q=JSON.parse(fs.readFileSync(S));if(q.text[0]!==tx.va||q.text[1]!==tx.vs)throw'funcs.json belongs to another DLL';for(const[a,n]of q.fn)fn.set(a+base,n);for(const[a,n]of q.other)other.set(a+base,n);pseudo=q.pseudo||null}
+else{const f=fs.openSync(S,'r');const hb=Buffer.alloc(4096);fs.readSync(f,hb,0,4096,0);const q=head(hb);const sb=Buffer.alloc(q.nsym*18);fs.readSync(f,sb,0,sb.length,q.sym);const sl=Buffer.alloc(4);fs.readSync(f,sl,0,4,q.sym+sb.length);const str=Buffer.alloc(sl.readUInt32LE(0));fs.readSync(f,str,0,str.length,q.sym+sb.length);
+ const ti=q.sec.findIndex(s=>s.name==='.text')+1;if(q.sec[ti-1].va!==tx.va||q.sec[ti-1].vs!==tx.vs)throw'the two DLLs differ';
+ for(let i=0;i<q.nsym;i++){const o=i*18;const name=sb.readUInt32LE(o)?sb.toString('latin1',o,o+8).replace(/\0+$/,''):str.toString('latin1',sb.readUInt32LE(o+4),str.indexOf(0,sb.readUInt32LE(o+4)));const v=sb.readUInt32LE(o+8),sc=sb.readInt16LE(o+12),ty=sb.readUInt16LE(o+14),cl=sb[o+16];i+=sb[o+17];
+  if(/^_+RUNTIME_PSEUDO_RELOC_LIST(_END)?__$/.test(name)&&sc>0){(pseudo??=[0,0])[name.includes('END')?1:0]=q.sec[sc-1].va+v}
+  if(sc!==ti)continue;const a=base+tx.va+v;if(name[0]==='.')continue;if(ty===0x20)fn.has(a)||fn.set(a,name);else if(cl===2||cl===3)other.has(a)||other.set(a,name)}}
+// MinGW fills addresses of variables of another DLL into the code when it starts ("auto import"). The code is translated before, so it is done here
+// and each entry of the list then changes only itself. Needs the other mod: give its folder.
+{const L=[];if(pseudo&&pseudo[1]-pseudo[0]>=12){let p=pseudo[0];const w=o=>img.readUInt32LE(o);if(w(p)||w(p+4)||w(p+8)!==1)throw new Error('form of the auto import list');for(p+=12;p<pseudo[1];p+=12)L.push([p,w(p),w(p+4),w(p+8)&255])}
+ const D=new Map(DEP.map(d=>JSON.parse(fs.readFileSync(d+'/mod.json'))).map(q=>[q.dll,new Map(q.exp.map(e=>[e.name,e.a]))]));const at=new Map(imp.map(i=>[i.iat-base,i]));let n=0;
+ for(const[p,s,t,bits]of L){const i=at.get(s),e=i&&D.get(i.dll.toLowerCase());if(!e||!e.has(i.name)){console.log('AUTO IMPORT NOT SOLVED',i?i.dll+' '+i.name:s.toString(16));continue}if(bits!==32)throw new Error('auto import with '+bits+' bits');img.writeUInt32LE((img.readUInt32LE(t)-(base+s)+e.get(i.name))>>>0,t);img.writeUInt32LE(p,p+4);n++}
+ if(L.length)console.log('auto imports',L.length,'solved',n)}
+fs.writeFileSync(OUT+'/mod.img',img);fs.writeFileSync(OUT+'/mod.json',JSON.stringify({pseudo,dll:(NAME||A.replace(/^.*[\\/]/,'')).toLowerCase(),base,size:h.size,entry:h.ep+base,text:[base+tx.va,base+tx.va+tx.vs],sec:h.sec.map(s=>({name:s.name,a:s.va+base,n:s.vs})),tls:h.dir(9),imp,exp,fn:[...fn].sort((x,y)=>x[0]-y[0]),other:[...other],rel}));
+console.log('functions',fn.size,'other labels in the code',other.size,'relocated places',rel.length,'imports',imp.length,'exports',exp.length);console.log([...other].slice(0,60).map(x=>x[1]).join(' '));

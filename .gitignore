@@ -1,0 +1,31 @@
+# only on the own computer
+settings.json
+.env
+*.key
+!Recompiled/engine/first.key
+*.pem
+build/
+out/
+sdk/
+downloads/
+Recompiled/third_party/*/
+Remastered/third_party/*/
+Remastered/assets/*
+!Remastered/assets/README.md
+
+# what the tools make
+Workshop/test-game/
+Workshop/tools/
+Workshop/work/**/d/
+Workshop/**/*.ufig
+Workshop/**/*.raw
+Workshop/**/*.skin
+Workshop/**/*.dds
+
+# never: files of the original game and finished packages
+USM.exe
+*.PCPACK
+*.PAK
+*.iso
+*.7z
+*.zip

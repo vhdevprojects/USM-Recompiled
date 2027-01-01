@@ -1,0 +1,33 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#ifdef HDR
+#define WFMT rgba16f
+#else
+#define WFMT rgba8
+#endif
+#include "common.glsl"
+#include "sunlight.glsl"
+#include "styles.glsl"
+layout(local_size_x=8,local_size_y=8) in; // a.y: style, b.y: its strength, a.z: ink in percent, b.z: dots, b.w: offset
+vec3 tone(vec3 c){c*=F.exposure;float m=max(c.r,max(c.g,c.b));vec3 h=c/max(m,1e-4);float t=m<.6?m:.6+.4*(1-exp(-(m-.6)/.55));vec3 o=h*t;o=mix(o,vec3(t),smoothstep(1.2,5.,m)*.55);return o;}
+#ifndef SHARP
+#define SHARP .9
+#endif
+void main(){ivec2 ip=ivec2(gl_GlobalInvocationID.xy);ivec2 sz=imageSize(W[pc.a.x]);if(any(greaterThanEqual(ip,sz)))return;int s=int(F.ss);vec2 uv=(vec2(ip)+.5)/vec2(sz);vec3 bl=textureLod(sampler2D(T[F.bloomTex],Cla),uv,0).rgb;vec3 c=vec3(0);
+ for(int y=0;y<s;y++)for(int x=0;x<s;x++){vec3 v=texelFetch(T[F.colTex],ip*s+ivec2(x,y),0).rgb;c+=tone(v+bl*pc.b.x);}c/=float(s*s);
+ bool vs_=pc.a.y>0&&pc.b.y>0,sky_=false,who_=false;float w_=0;if(vs_){w_=vDist(ip*s);sky_=w_>50000.;who_=!sky_&&vCls(ip*s)==C_FIGURE;if(!who_&&styleShifts(pc.a.y)){vec2 o=vOffset(uv,w_,sky_)*pc.b.y*pc.b.w*2.5;ivec2 qa=ivec2((uv+o)*vec2(F.size)),qb=ivec2((uv-o)*vec2(F.size));ivec2 mx=ivec2(F.size)-1;qa=clamp(qa,ivec2(0),mx);qb=clamp(qb,ivec2(0),mx);if(!vWho(qa)){float r=0;for(int k=0;k<s*s;k++)r+=tone(texelFetch(T[F.colTex],clamp(qa/s*s+ivec2(k%s,k/s),ivec2(0),mx),0).rgb+bl*pc.b.x).r;c.r=r/float(s*s);}if(!vWho(qb)){float r=0;for(int k=0;k<s*s;k++)r+=tone(texelFetch(T[F.colTex],clamp(qb/s*s+ivec2(k%s,k/s),ivec2(0),mx),0).rgb+bl*pc.b.x).b;c.b=r/float(s*s);}}}
+ if(F.quality>1&&!vs_){vec3 lo=c,hi=c,m=vec3(0);for(int i=0;i<4;i++){ivec2 q=clamp(ip+ivec2[4](ivec2(1,0),ivec2(-1,0),ivec2(0,1),ivec2(0,-1))[i],ivec2(0),sz-1);vec3 v=tone(texelFetch(T[F.colTex],q,0).rgb+bl*pc.b.x);lo=min(lo,v);hi=max(hi,v);m+=v*.25;}c=clamp(c+(c-m)*SHARP,lo*.9,hi*1.05);} // smoothing over time softens: bring the lines back, never beyond the neighbours
+ float l=lum(c);c=mix(vec3(l),c,1.20);c=max(c,0.);c=pow(c,vec3(1/2.2));c=mix(c,c*c*(3-2*c),mix(.42,.26,F.night));if(vs_)c=styled(pc.a.y,pc.b.y,c,pow(tone(bl*pc.b.x*2.2),vec3(1/2.2))*.55,uv,ip,sz,w_,sky_,who_);vec2 q=uv-.5;c*=1-dot(q,q)*.22;
+#ifdef HDR
+ // linear light, 1 = paper white: the picture is the same as in SDR, only what was brighter than white before the squeeze goes on above it (lamps, signs, sun, flame)
+ float pk=0;for(int y=0;y<s;y++)for(int x=0;x<s;x++){vec3 v=(texelFetch(T[F.colTex],ip*s+ivec2(x,y),0).rgb+bl*pc.b.x)*F.exposure;pk+=max(v.r,max(v.g,v.b));}pk/=float(s*s);
+ float up=1+3.5*(1-exp(-max(pk-1.1,0.)/2.5));c=pow(max(c,0.),vec3(2.2))*up;imageStore(W[pc.a.x],ip,vec4(c,1));}
+#else
+ c+=(h21(vec2(ip))-.5)/255.;
+#ifdef LIGHT
+ // the same picture; alpha: root of the share of light above white, as the mod counts it (1 = the brightest the display has)
+ float pk=0;for(int y=0;y<s;y++)for(int x=0;x<s;x++){vec3 v=(texelFetch(T[F.colTex],ip*s+ivec2(x,y),0).rgb+bl*pc.b.x)*F.exposure;pk+=max(v.r,max(v.g,v.b));}pk/=float(s*s);imageStore(W[pc.a.x],ip,vec4(c,sqrt(1-exp(-max(pk-1.1,0.)/2.5))));}
+#else
+ imageStore(W[pc.a.x],ip,vec4(c,1));}
+#endif
+#endif

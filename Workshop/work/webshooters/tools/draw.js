@@ -1,0 +1,6 @@
+'use strict';// Draws loose models with the renderer of the suit tools. secs=[{V:[{p,n,t}],T,tex}] -> picture
+const R=require('../../suits/tools/render.js'),L=require('../../suits/tools/basefigure.js').L;
+function mesh(secs,k=1){const P=[],N=[],UV=[],tris=[];let n=0;const S=[];secs.forEach((s,i)=>{for(const v of s.V){P.push(...v.p.map(x=>x*k));N.push(...v.n);UV.push(...v.t)}for(const t of s.T)tris.push([...t.map(x=>x+n),i]);n+=s.V.length;S.push({mat:s.mat||'m',tex:s.tex})});return{P:Float32Array.from(P),N:Float32Array.from(N),UV:Float32Array.from(UV),n,tris,secs:S,bones:[],W:[]}}
+function fit(m,yaw,pitch,w,h,room=1.12){const a=yaw*Math.PI/180,b=pitch*Math.PI/180;let q=[9e9,-9e9,9e9,-9e9];for(let i=0;i<m.n;i++){const[x,y,z]=m.P.slice(i*3,i*3+3),X=-(Math.cos(a)*x-Math.sin(a)*z),Z=Math.sin(a)*x+Math.cos(a)*z,Y=Math.cos(b)*y-Math.sin(b)*Z;q=[Math.min(q[0],X),Math.max(q[1],X),Math.min(q[2],Y),Math.max(q[3],Y)]}return{cx:(q[0]+q[1])/2,cy:(q[2]+q[3])/2/Math.cos(b),zoom:Math.min(w/h/(q[1]-q[0]),1/(q[3]-q[2]))/room}}
+function draw(secs,yaw,pitch,w=440,h=440,o={}){const m=mesh(secs,o.k||1),im=R.view(m,{yaw,pitch,w,h,ss:3,line:o.line||2,tex:i=>m.secs[i].tex,shade:()=>o.shade||'ink',posed:{P:m.P,N:m.N},...fit(m,yaw,pitch,w,h),...(o.v||{})});return im}
+module.exports={R,L,mesh,fit,draw};

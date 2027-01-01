@@ -1,0 +1,8 @@
+// Motorchic Suit (Marvel's Spider-Man 2, 2023): orange mask with loose arcs and loops instead of a web, sickle lenses in separate raised grey metal clasps. Source: refs/B.json (one small render, front)
+const B=require('./_b.js');
+module.exports={oldEyes:false,web:{kind:'slight',loose:1},part:'leather',lens:{rim:.0036,depth:.0028,curve:.2,kind:'curved'},
+// zips, studs, buckle and press buttons are metal
+parts:(im,hard)=>{const d=im.data;for(let i=0;i<d.length;i+=4){const a=Math.max(d[i],d[i+1],d[i+2]),b=Math.min(d[i],d[i+1],d[i+2]);if(a>150&&a-b<46){const p=i>>2;hard(p%im.w,p/im.w|0,'metal')}}},
+paint:(T,old)=>{const O=[240,120,34,.62],P=[.0042],li=T.V.shape({sym:true,res:900,stroke:[['M.026 .800L.021 .755L.027 .716',P],['M0 .706Q.030 .708 .049 .722',P],['M.049 .722Q.054 .702 .036 .690Q.016 .678 .016 .655Q.012 .632 .022 .612',P],['M.049 .722Q.084 .732 .110 .775L.118 .840',P],['M.022 .612Q.033 .596 .027 .580',P],['M.024 .604Q.030 .584 .046 .590Q.060 .576 .074 .590Q.092 .582 .108 .606',P],['M0 .572Q.022 .572 .037 .584',P],['M.046 .590Q.050 .566 .040 .548',P],['M.086 .584Q.088 .570 .092 .566',P],['M0 .540Q.024 .541 .040 .548Q.070 .548 .092 .566',P]]});
+ const eye=B.eye(T,{le:['M.0230 .6260L.044 .635L.068 .651L.088 .674L.1010 .7090L.1080 .672L.101 .637L.078 .613L.048 .606Z',[0,4]],fr:['M.0110 .6290L.034 .644L.060 .662L.080 .686L.0960 .7290L.1070 .710L.1170 .672L.110 .629L.083 .602L.046 .594Z',[0,4]],base:O,rim:'#8b909b',rimHi:'#dfe3e9',ring:[.0044,'#2b2d34'],white:'#f4f6f7w',shade:'#c3c9d1w'});
+ return c=>{c.own=true;const h=c.zone==='head'||c.eye;B.webs(c,(d,o)=>h&&(c.eye||c.z>.02)?null:[[d,o]],()=>old.paint(c));if(h&&(c.eye||c.z>.02)){c.fill(O);c.shape(li(Math.abs(c.fu),c.y),'#0c0a0e')}eye(c)}}};

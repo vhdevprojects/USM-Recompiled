@@ -1,0 +1,438 @@
+#include "character_anim_controller.h"
+
+
+
+#include "actor.h"
+#include "anim_event.h"
+#include "arbitrarypocharcomp.h"
+#include "charcomponentbase.h"
+#include "character_pose_skel.h"
+#include "character_anim_inst.h"
+#include "common.h"
+#include "event_manager.h"
+#include "fakerootposedesc.h"
+#include "func_wrapper.h"
+#include "nal_instance.h"
+#include "nal_skeleton.h"
+#include "oldmath_po.h"
+#include "osassert.h"
+#include "quaternion.h"
+#include "tentaclesposedesc.h"
+#include "trace.h"
+#include "utility.h"
+#include "vtbl.h"
+
+#include <cassert>
+
+VALIDATE_SIZE(character_anim_controller, 0x70);
+VALIDATE_SIZE(character_anim_controller::gen_base_play_method, 0x8u);
+VALIDATE_SIZE(character_anim_controller::gen_mod_play_method, 0x8u);
+
+//0x004983B0
+void fire_the_signal(const FakerootPoseDesc::PerAnimData::EventIterator &a1, vhandle_type<actor> a2)
+{
+    int NumArguments = a1.GetNumArguments();
+    auto NameOfBone = a1.GetNameOfBone();
+    string_hash v10{NameOfBone};
+
+    auto NameOfSignal = a1.GetNameOfSignal();
+    string_hash v9{NameOfSignal};
+    anim_event event_to_raise{v9, v10, NumArguments};
+
+    for (uint32_t i = 0; i < a1.GetNumArguments(); ++i) {
+        auto Argument = a1.GetArgument(i);
+        string_hash v12{Argument};
+        event_to_raise.field_10[i] = v12;
+    }
+
+    event_manager::raise_event(&event_to_raise, a2.field_0);
+}
+
+//0x0049CB40
+void fire_signals(const FakerootPoseDesc::PerAnimData *a1, const FakerootPoseDesc::StdPoseData &a2,
+                  vhandle_type<actor> a3)
+{
+    if (a2.field_24) {
+        auto it = a1->GetStartIterator();
+        it.PositionToSignalIx(a2.field_20);
+        for (int i = 0; i < a2.field_24; ++i) {
+            fire_the_signal(it, a3);
+            ++it;
+        }
+    }
+}
+
+//0x0049CA30
+character_anim_controller::character_anim_controller(actor *a2, nalBaseSkeleton *new_skel, unsigned int a4,
+                                                     const als::als_meta_anim_table_shared *a5)
+    : nal_anim_controller(a2, new_skel, a4, a5), field_54(this), field_5C(this), field_64(nullptr), field_68(nullptr),
+      field_6C(nullptr)
+{
+    TRACE("character_anim_controller::character_anim_controller");
+
+    this->m_vtbl = 0x00880F90;
+
+    assert(new_skel->GetAnimTypeName() == tlFixedString(CHARACTER_ANIMTYPE_NAME));
+
+    ArbitraryPOCharComp::PerSkelData *NamedPerSkelData = CAST(
+        NamedPerSkelData,
+        bit_cast<nalChar::nalCharSkeleton *>(new_skel)->GetNamedPerSkelData(CharComponentBase::Names::ArbitraryPO));
+
+    if (NamedPerSkelData != nullptr) {
+        this->field_6C = new_skel;
+        tlFixedString v14{"shake_root"};
+        tlFixedString v13{"camera_root"};
+
+        for (uint32_t i = 0; i < NamedPerSkelData->field_0; ++i) {
+            auto *v9 = &NamedPerSkelData->field_18[i];
+            if (v9->field_0 == v13) {
+                this->field_64 = v9;
+            }
+
+            if (v9->field_0 == v14) {
+                this->field_68 = v9;
+            }
+        }
+    }
+}
+
+void *character_anim_controller::operator new(size_t sz)
+{
+    return ::operator new(sz);
+}
+
+void *character_anim_controller::operator new(size_t, void *ptr)
+{
+    return ptr;
+}
+
+void character_anim_controller::operator delete(void *ptr, size_t)
+{
+    ::operator delete(ptr);
+}
+
+//0x0049EBA0
+void character_anim_controller::_play_layer_anim(nalAnimClass<nalAnyPose> *anim_ptr, Float a3, Float a4, uint32_t a5,
+                                                 bool a6, bool a7, void *a8)
+{
+    TRACE("character_anim_controller::play_layer_anim");
+
+    assert(anim_ptr->GetSkeleton()->GetAnimTypeName() == tlFixedString(CHARACTER_ANIMTYPE_NAME));
+
+    this->my_player.PlayModifier(anim_ptr,
+                                 static_cast<decltype(this->my_player)::usm_anim_player_modifier_type>(1),
+                                 a4,
+                                 a5,
+                                 a6,
+                                 a3,
+                                 0.0f,
+                                 &this->field_5C,
+                                 0.0f,
+                                 nullptr,
+                                 1.0f,
+                                 a7,
+                                 a8);
+}
+
+//0x004A6220
+void character_anim_controller::_play_base_layer_anim(nalAnimClass<nalAnyPose> *anim_ptr, Float a3, Float a4, bool a5,
+                                                      bool a6, void *a7)
+{
+    TRACE("character_anim_controller::play_base_layer_anim");
+
+    assert(anim_ptr->GetSkeleton()->GetAnimTypeName() == tlFixedString(CHARACTER_ANIMTYPE_NAME));
+
+    this->my_player.PlayModifier(anim_ptr,
+                                 static_cast<decltype(this->my_player)::usm_anim_player_modifier_type>(a5),
+                                 a4,
+                                 &this->field_54,
+                                 0.0,
+                                 0,
+                                 1.0,
+                                 bit_cast<void *>(a3),
+                                 a6,
+                                 a7);
+}
+
+//0x00492C20
+float character_anim_controller::_get_tentacle_width(string_hash a2)
+{
+    TRACE("character_anim_controller::get_tentacle_width");
+
+    const nalBasePose &v2 = this->m_curr_pose;
+    auto *v3 = bit_cast<nalChar::nalCharPose *>(&v2 - 1);
+
+    auto *NamedPoseData =
+        bit_cast<TentaclesPoseDesc::StdPoseData *>(v3->GetNamedPoseData(CharComponentBase::Names::TentaclesCompressed));
+    if (NamedPoseData != nullptr) {
+        return NamedPoseData->GetDiameterFromBone(a2.source_hash_code);
+    } else {
+        return 0.0f;
+    }
+}
+
+//0x00492C60
+float character_anim_controller::_get_tentacle_activity(string_hash a2)
+{
+    TRACE("character_anim_controller::get_tentacle_activity");
+
+    const nalBasePose &v2 = this->m_curr_pose;
+    const auto *v3 = bit_cast<const nalChar::nalCharPose *>(&v2 - 1);
+
+    auto *namedPoseData =
+        bit_cast<TentaclesPoseDesc::StdPoseData *>(v3->GetNamedPoseData(CharComponentBase::Names::TentaclesCompressed));
+    if (namedPoseData != nullptr) {
+        return namedPoseData->GetActivityFromBone(a2.source_hash_code);
+    }
+
+    return 0.0f;
+}
+
+//0x00492CA0
+float character_anim_controller::_get_tentacle_pull_factor(string_hash a2)
+{
+    TRACE("character_anim_controller::get_tentacle_pull_factor");
+
+    nalBasePose &v2 = this->m_curr_pose;
+    auto *v3 = bit_cast<nalChar::nalCharPose *>(&v2 - 1);
+
+    if (auto *NamedPoseData = static_cast<TentaclesPoseDesc::StdPoseData *>(
+            v3->GetNamedPoseData(CharComponentBase::Names::TentaclesCompressed));
+        NamedPoseData != nullptr) {
+        return NamedPoseData->GetPullFromBone(a2.source_hash_code);
+    } else {
+        return 0.0f;
+    }
+}
+
+//0x004981E0
+void get_po_from_bone_data(po &a1, const ArbitraryPOCharComp::BoneData *a2, const ArbitraryPOCharComp::PerSkelData *a3,
+                           const ArbitraryPOCharComp::StdPoseData *a4)
+{
+    // The positions follow the quaternions and are 12 bytes each (0x00498256), stepping by 16 read past the block
+    auto *v4 = bit_cast<const nalVector3 *>(&a4->field_10[a4->field_0]);
+    float v12[4]{};
+    if (a2->field_28) {
+        const auto &v5 = a4->field_10[a2->field_20];
+        v12[0] = v5[0];
+        v12[1] = v5[1];
+        v12[2] = v5[2];
+        v12[3] = v5[3];
+    } else {
+        const auto &v7 = a3->field_10[a2->field_20];
+        v12[0] = v7[0];
+        v12[1] = v7[1];
+        v12[2] = v7[2];
+        v12[3] = v7[3];
+    }
+
+    auto v9 = a2->field_2A == 0;
+    auto *v10 = bit_cast<vector3d *>(v9 ? &a3->field_14[a2->field_22] : &v4[a2->field_22]);
+
+    vector3d a2a = *v10;
+
+    quaternion a3a{};
+    a3a[0] = v12[3];
+    a3a[1] = v12[0];
+    a3a[2] = v12[1];
+    a3a[3] = v12[2];
+
+    a1 = po{a2a, a3a, 1.0f};
+}
+
+//0x004982D0
+void character_anim_controller::_get_camera_root_rel_po(po &a2)
+{
+    TRACE("character_anim_controller::get_camera_root_rel_po");
+
+    auto *v2 = this->field_64;
+    if (v2 != nullptr) {
+        auto *v3 = bit_cast<ArbitraryPOCharComp::PerSkelData *>(this->field_6C);
+        nalBasePose &v4 = this->m_curr_pose;
+        auto *v5 = bit_cast<nalChar::nalCharPose *>(&v4 - 1);
+
+        auto *NamedPoseData = static_cast<ArbitraryPOCharComp::StdPoseData *>(
+            v5->GetNamedPoseData(CharComponentBase::Names::ArbitraryPO));
+        ::get_po_from_bone_data(a2, v2, v3, NamedPoseData);
+
+        auto position = a2.get_position();
+        if (position.length() > 50000.0) {
+            auto v3 = a2.get_position();
+            auto v8 = v3[2];
+            auto v4 = a2.get_position();
+            auto y = v4[1];
+            auto v5 = a2.get_position();
+            auto v6 = v5[0];
+            error("Bad PO: pos = (%f, %f, %f)", v6, y, v8);
+        }
+    } else {
+        // 0x004AD270, called directly by the original: the virtual call would end up here again
+        a2 = po{identity_matrix};
+    }
+}
+
+//0x00498310
+void character_anim_controller::_get_shake_root_rel_po(po &a2)
+{
+    TRACE("character_anim_controller::get_shake_root_rel_po");
+
+    auto *v2 = this->field_68;
+    if (v2 != nullptr) {
+        auto *v3 = bit_cast<const ArbitraryPOCharComp::PerSkelData *>(this->field_6C);
+        nalBasePose &v4 = this->m_curr_pose;
+        auto *v5 = bit_cast<nalChar::nalCharPose *>(&v4 - 1);
+
+        auto *NamedPoseData = static_cast<ArbitraryPOCharComp::StdPoseData *>(
+            v5->GetNamedPoseData(CharComponentBase::Names::ArbitraryPO));
+        get_po_from_bone_data(a2, v2, v3, NamedPoseData);
+    } else {
+        // 0x004AD270, called directly by the original: the virtual call would end up here again
+        a2 = po{identity_matrix};
+    }
+}
+
+//@done
+//0x00492CE0
+bool character_anim_controller::_will_have_hint_token_scale(string_hash)
+{
+    return false;
+}
+
+//0x00492CF0
+vector3d character_anim_controller::_get_hint_token_scale(string_hash)
+{
+    return vector3d{1.f, 1.f, 1.f};
+}
+
+//0x0049EBE0
+void character_anim_controller::_post_get_pose_in_scene_anims(uint32_t &, nalAnimClass<nalAnyPose> *a3, nalAnyPose &a4)
+{
+    auto *PerAnimDataByName =
+        bit_cast<const FakerootPoseDesc::PerAnimData *>(bit_cast<nalChar::nalCharAnim *>(a3)->GetPerAnimDataByName(
+            CharComponentBase::Names::FakerootEntropyCompressed));
+
+    nalBasePose &v5 = a4;
+    auto *v6 = bit_cast<nalChar::nalCharPose *>(&v5 - 1);
+
+    auto *NamedPoseData = bit_cast<const FakerootPoseDesc::StdPoseData *>(
+        v6->GetNamedPoseData(CharComponentBase::Names::FakerootEntropyCompressed));
+    if (NamedPoseData != nullptr)
+        fire_signals(PerAnimDataByName, *NamedPoseData, (vhandle_type<actor>)this->field_4->my_handle.field_0);
+}
+
+//@orig
+//0x0049EC30
+void character_anim_controller::gen_std_play_method::_Compose(
+    usm_anim_player<nalAnimClass<nalAnyPose>, 3>::nalAnimState *a2, nalAnyPose &a3, nalAnyPose &a4,
+    const nalAnyPose &a5)
+{
+    TRACE("character_anim_controller::gen_std_play_method::Compose");
+
+    if constexpr (0) {
+        GetPose(a2->instance, a2->field_18, a2->field_1C, a4, a5);
+        Blend(a3, a2->field_20.field_0, a3, a4);
+
+        const nalBasePose &v13 = a3;
+        auto *v6 = bit_cast<nalChar::nalCharPose *>(&v13 - 1);
+
+        const nalBasePose &v14 = a4;
+        auto *v7 = bit_cast<nalChar::nalCharPose *>(&v14 - 1);
+
+        auto *NamedPoseData =
+            (FakerootPoseDesc::StdPoseData *)v6->GetNamedPoseData(CharComponentBase::Names::FakerootEntropyCompressed);
+        auto *v9 =
+            (FakerootPoseDesc::StdPoseData *)v7->GetNamedPoseData(CharComponentBase::Names::FakerootEntropyCompressed);
+        NamedPoseData->field_0[0] = v9->field_0[0];
+        NamedPoseData->field_0[1] = v9->field_0[1];
+        NamedPoseData->field_0[2] = v9->field_0[2];
+        NamedPoseData->field_0[3] = v9->field_0[3];
+        NamedPoseData->field_10[0] = v9->field_10[0];
+        NamedPoseData->field_10[1] = v9->field_10[1];
+        NamedPoseData->field_10[2] = v9->field_10[2];
+        NamedPoseData->field_1C = v9->field_1C;
+
+        if (this->ShouldFireSignals(a2)) {
+            auto *anim_ptr = bit_cast<nalChar::nalCharAnim *>(a2->instance->GetAnim());
+            auto *PerAnimDataByName = (const FakerootPoseDesc::PerAnimData *)anim_ptr->GetPerAnimDataByName(
+                CharComponentBase::Names::FakerootEntropyCompressed);
+            fire_signals(PerAnimDataByName, *NamedPoseData, {this->field_4->field_4->my_handle.field_0});
+        }
+    } else {
+        THISCALL(0x0049EC30, this, a2, &a3, &a4, &a5);
+    }
+}
+
+//0x00492D10
+void character_anim_controller::gen_std_play_method::Reference(
+    usm_anim_player<nalAnimClass<nalAnyPose>, 3>::nalAnimState *a1)
+{
+    a1->field_28 = 0;
+}
+
+bool character_anim_controller::gen_std_play_method::ShouldFireSignals(
+    usm_anim_player<nalAnimClass<nalAnyPose>, 3>::nalAnimState *a1)
+{
+    bool(__fastcall * func)(void *, void *edx, usm_anim_player<nalAnimClass<nalAnyPose>, 3>::nalAnimState *) =
+        CAST(func, get_vfunc(m_vtbl, 0x14));
+    return func(this, nullptr, a1);
+}
+
+bool character_anim_controller::gen_mod_play_method::ShouldFireSignals(
+    usm_anim_player<nalAnimClass<nalAnyPose>, 3>::nalAnimState *a1)
+{
+    TRACE("gen_mod_play_method::ShouldFireSignals");
+
+    auto *ps = bit_cast<usm_anim_player<nalAnimClass<nalAnyPose>, 3>::nalPartialAnimState *>(a1);
+    auto *v1 = ps->next;
+    return (v1 == nullptr || not_equal(v1->field_48, ps->field_48));
+}
+
+bool character_anim_controller::gen_base_play_method::ShouldFireSignals(
+    usm_anim_player<nalAnimClass<nalAnyPose>, 3>::nalAnimState *a2)
+{
+    TRACE("gen_base_play_method::ShouldFireSignals");
+
+    auto *v2 = a2->instance->GetAnim();
+    return v2 == this->field_4->get_base_layer_anim_ptr();
+}
+
+
+void *__fastcall character_anim_controller__ctor(void *self, void *, actor *a2, nalBaseSkeleton *new_skel,
+                                                 unsigned int a4, const als::als_meta_anim_table_shared *a5)
+{
+    auto *result = new (self) character_anim_controller{a2, new_skel, a4, a5};
+    return result;
+}
+
+void character_anim_controller_patch()
+{
+    REDIRECT(0x004CC50D, &character_anim_controller__ctor);
+
+    {
+        constexpr auto address_vtbl = 0x00880F90;
+        auto set_vfunc_local = [address_vtbl](std::intptr_t offset, auto func) {
+            set_vfunc(address_vtbl + offset, func_address(func));
+        };
+
+        set_vfunc_local(0x4, &character_anim_controller::_play_layer_anim);
+        set_vfunc_local(0x8, &character_anim_controller::_play_base_layer_anim);
+
+        set_vfunc_local(0x84, &character_anim_controller::_get_tentacle_width);
+        set_vfunc_local(0x88, &character_anim_controller::_get_tentacle_activity);
+        set_vfunc_local(0x8C, &character_anim_controller::_get_tentacle_pull_factor);
+        set_vfunc_local(0x90, &character_anim_controller::_get_camera_root_rel_po);
+        set_vfunc_local(0x94, &character_anim_controller::_get_shake_root_rel_po);
+    }
+
+    {
+        FUNC_ADDRESS(address, &character_anim_controller::gen_std_play_method::_Compose);
+        set_vfunc(0x00880B74, address);
+        set_vfunc(0x00880B8C, address);
+        set_vfunc(0x00880BA4, address);
+    }
+
+    {
+        FUNC_ADDRESS(address, &character_anim_controller::gen_base_play_method::ShouldFireSignals);
+        set_vfunc(0x00880B9C, address);
+    }
+}

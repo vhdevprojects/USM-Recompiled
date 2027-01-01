@@ -1,0 +1,7 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#define WFMT r32f
+#include "common.glsl"
+layout(local_size_x=8,local_size_y=8) in;
+// depth as the caller counts it: z = A + B / w; nothing there: 1
+void main(){ivec2 p=ivec2(gl_GlobalInvocationID.xy);if(any(greaterThanEqual(p,imageSize(W[pc.a.x]))))return;float d=texelFetch(T[F.gDepth],p*int(F.ss),0).r;imageStore(W[pc.a.x],p,vec4(d<=0?1.:clamp(pc.b.x+pc.b.y*d/.1,0.,1.)));}

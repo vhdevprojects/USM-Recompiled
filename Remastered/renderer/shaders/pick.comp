@@ -1,0 +1,18 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+// which parts of a chunk are seen by a view: writes one draw for each of them
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_EXT_scalar_block_layout : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+layout(local_size_x=64) in;
+struct Inst { vec4 r0,r1,r2; vec3 c; float r; uint first,count; int voff; uint mat,obj; float rank; uint mode,pad,dir; float shift; };
+struct Job { uint first,n,view,o,cnt,keep; }; struct View { vec4 pl[4]; vec3 eye; float small_; vec3 c; float rad; float far_; float least; float pad[2]; }; struct Cmd { uint count,n,first; int voff; uint inst; };
+layout(buffer_reference,scalar) readonly buffer I_ { Inst i[]; }; layout(buffer_reference,scalar) readonly buffer J_ { Job j[]; }; layout(buffer_reference,scalar) readonly buffer V_ { View v[]; };
+layout(buffer_reference,scalar) writeonly buffer C_ { Cmd c[]; }; layout(buffer_reference,scalar) buffer N_ { uint n[]; };
+layout(push_constant,scalar) uniform PC { I_ inst; J_ jobs; V_ views; C_ o; N_ cnt; uint base,none; uint64_t bits; } pc;
+layout(buffer_reference,scalar) readonly buffer U_ { uint u[]; };
+void main(){Job j=pc.jobs.j[gl_WorkGroupID.x+pc.base];uint k=gl_LocalInvocationID.x;if(k>=j.n)return;uint id=j.first+k;Inst i=pc.inst.i[id];View v=pc.views.v[j.view];
+  bool see=true;uint pt=i.pad>>8;if(pc.bits!=0&&pt!=0){pt--;see=(U_(pc.bits).u[pt>>5]>>(pt&31u)&1u)!=0;}for(int p=0;p<4;p++)if(dot(v.pl[p].xyz,i.c)+v.pl[p].w<=-i.r)see=false;float d=length(i.c-v.eye)-i.r;
+  if(v.rad>0&&length(i.c-v.c)>v.rad+i.r)see=false;if(v.far_>0&&d>v.far_)see=false;if(i.r<v.least)see=false;if(v.small_>0&&i.r<v.small_*d)see=false;
+  if(j.keep==1){pc.o.c[j.o+k]=Cmd(i.count,see?1:0,i.first,i.voff,id);return;}if(!see)return;uint a=atomicAdd(pc.cnt.n[j.cnt],1);pc.o.c[j.o+a]=Cmd(i.count,1,i.first,i.voff,id);}

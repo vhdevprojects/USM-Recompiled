@@ -1,0 +1,17 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+// brings the larger inner picture to the size of the game: a filter with a small negative edge, so it stays sharp; never beyond the values around it, so no bright seams
+// pc.a = inner picture, picture to write
+layout(local_size_x=8,local_size_y=8) in;
+float cub(float x){x=abs(x);return x<1?(1.5*x-2.5)*x*x+1:x<2?((-.5*x+2.5)*x-4)*x+2:0;}
+void main(){ivec2 p=ivec2(gl_GlobalInvocationID.xy),n=imageSize(W[pc.a.y]),m=textureSize(T[pc.a.x],0);if(any(greaterThanEqual(p,n)))return;
+  vec2 k=vec2(m)/vec2(n),c=(vec2(p)+.5)*k-.5,r=2.*k;ivec2 a=ivec2(ceil(c-r)),b=ivec2(floor(c+r));vec4 s=vec4(0);float w=0;vec3 lo=vec3(1e9),hi=vec3(-1e9);
+  for(int y=a.y;y<=b.y;y++)for(int x=a.x;x<=b.x;x++){vec2 d=(vec2(x,y)-c)/k;float g=cub(d.x)*cub(d.y);vec4 v=texelFetch(T[pc.a.x],clamp(ivec2(x,y),ivec2(0),m-1),0);s+=v*g;w+=g;if(all(lessThan(abs(d),vec2(1)))){lo=min(lo,v.rgb);hi=max(hi,v.rgb);}}
+  s/=w;
+#ifdef LIGHT
+  imageStore(W[pc.a.y],p,vec4(clamp(s.rgb,lo,hi),clamp(s.a,0,1)));}
+#else
+  imageStore(W[pc.a.y],p,vec4(clamp(s.rgb,lo,hi),1));}
+#endif
+

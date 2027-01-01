@@ -1,0 +1,71 @@
+#pragma once
+
+#include "config.h"
+#include "log.h"
+#include "patch_note.h"
+
+#include <cassert>
+#include <cstdint>
+#ifndef _MSC_VER
+#include <cxxabi.h>
+#endif
+
+template <typename Func>
+void set_vfunc(std::size_t address, Func func)
+{
+    usm_patch_note(static_cast<std::uint32_t>(address), 3, 4, bit_cast<std::uint32_t>(func));
+    (*bit_cast<std::uint32_t *>(address)) = (bit_cast<std::uint32_t>(func));
+}
+
+template <typename Func>
+void REDIRECT(std::ptrdiff_t addr, Func my_func)
+{
+    usm_patch_note(static_cast<std::uint32_t>(addr), 1, 5, bit_cast<std::uint32_t>(my_func));
+    *bit_cast<uint8_t *>(addr) = 0xE8;  //CALL
+    *bit_cast<uint32_t *>(bit_cast<uint8_t *>(addr + 1)) = (bit_cast<uint32_t>(my_func)) - addr - 5;
+    //sp_log("Patched address %08X with %s", addr, #my_func);
+}
+
+template <typename Func>
+void SET_JUMP(std::ptrdiff_t addr, Func my_func)
+{
+    usm_patch_note(static_cast<std::uint32_t>(addr), 2, 6, bit_cast<std::uint32_t>(my_func));
+    *bit_cast<uint8_t *>(addr) = 0xE9;  //JUMP
+
+    *bit_cast<uint32_t *>(bit_cast<uint8_t *>(addr + 1)) = (bit_cast<uint32_t>(my_func)) - addr - 5;
+
+    *bit_cast<uint8_t *>(addr + 0x5) = 0xC3;  //RET
+}
+
+template <typename Func, typename = typename std::enable_if_t<std::is_member_function_pointer_v<Func>>>
+void *func_address(Func func)
+{
+    auto result = reinterpret_cast<void *&>(func);
+
+    return result;
+}
+
+#define FUNC_ADDRESS(address, func) [[maybe_unused]] void *address = func_address(func)
+
+template <typename T>
+std::string get_type_name()
+{
+    const char *mangledName = typeid(T).name();
+
+#ifdef _MSC_VER
+    return mangledName;
+#else
+    int status = 0;
+    char *demangledName = abi::__cxa_demangle(mangledName, nullptr, nullptr, &status);
+
+    std::string result;
+    if (status == 0) {
+        result = demangledName;
+    } else {
+        result = mangledName;
+    }
+
+    std::free(demangledName);
+    return result;
+#endif
+}

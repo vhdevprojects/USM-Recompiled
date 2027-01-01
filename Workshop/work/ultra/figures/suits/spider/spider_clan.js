@@ -1,0 +1,4 @@
+// bare arms in the tone of the skin below the tears (212/148/116)
+// Spider-Clan (Mangaverse 2002, game 2018): very large, long, steep lenses with corner hooks. Sources: refs/C.json
+// the old hooks at the eyes go; the hands get bandages with a brown ring instead of brown gloves
+module.exports={paint:(T,old)=>c=>{const f=c.shape,g=c.fill,skin=k=>Array.isArray(k)&&k[0]===250?[212,148,116,k[3]]:k;c.fill=k=>g.call(c,skin(k));c.shape=(d,k,o)=>{if(k==='#0d0a12'&&c.zone==='head'&&!o&&!c.eye)return;if(k==='#8a5444')k=c.zone==='arm'&&c.ax>.672&&c.ax<.705?k:'#b9afb1s';return f.call(c,d,skin(k),o)};old.paint(c);c.shape=f;c.fill=g},web:{width:.0024},lens:{outline:'M.0150 .5980L.0200 .6300L.0520 .6780L.0980 .7120L.1140 .7180L.1080 .6780L.0820 .6300L.0480 .5960Z',corners:[0,3,4,7],scale:[1,1],move:[0,0],frameColor:'#0d0a13',frame:.0040,frameTop:.003,inset:0,rim:.0006,depth:.0006,curve:.2,kind:'curved'}};

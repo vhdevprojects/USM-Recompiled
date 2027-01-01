@@ -1,0 +1,8 @@
+{
+  "id": "own_texts",
+  "name": "Example: Own texts",
+  "version": "1.0.0",
+  "base": "1.0",
+  "priority": 100,
+  "dll": { "win32": "own_texts.dll" }
+}

@@ -1,0 +1,137 @@
+'use strict';const USM_ROOT=require('../../../../../root.js');
+// Battle Damage of the Doomsday Suit: a shell of metal of its own, no cloth, no cables. Writes new\doomsday\damage\ in the armour format of the game
+// (armor_a = level 1 and 2, armor_b = level 3, armor_when = moment, hole3 + grow = broken mask, damage.ini, points.bin).
+// node doomsday.damage.js [2|3 samples per side]. Format: work\bd-armor\WIRING.md; maps and helpers from work\bd-armor\tools (only read).
+const{Worker,isMainThread,workerData,parentPort}=require('worker_threads'),fs=require('fs'),B=(USM_ROOT+'work/bd-armor/tools/'),G=require(B+'geo.js'),S=require(B+'shapes.js'),N=4096,TRI=()=>{const A=G.triangles();for(const t of A){const c=t.c=t.uv.map(q=>[q[0]*N,q[1]*N]);t.d=(c[1][0]-c[0][0])*(c[2][1]-c[0][1])-(c[2][0]-c[0][0])*(c[1][1]-c[0][1])}return A},OUT=require('path').resolve(__dirname,'../../new/doomsday/damage')+'/';
+const{sdf,stroke,rnd,blob,seg}=S,noise=G.T.noise,cl=v=>v<0?0:v>1?1:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const INK=[6,6,9],WH=[255,255,255],HI=[238,243,250],ST=[172,180,194],MI=[116,123,137],DK=[62,66,77],SUIT=[25,28,35],SUITL=[47,52,63],SKIN=[176,122,97],SKIND=[112,72,62],CUT=[118,28,30];
+const I=[];const add=o=>(I.push(o),o);
+const box=(P,m)=>[Math.min(...P.map(p=>p[0]))-m,Math.max(...P.map(p=>p[0]))+m,Math.min(...P.map(p=>p[1]))-m,Math.max(...P.map(p=>p[1]))+m];
+// ---- marks. where = {map,s,at,r}; all lengths in metres
+const V=(map,o={})=>({map,...o}),AR=(s,at,r=.05)=>V('arm',{s,at,r}),LG=(s,at,r=.08)=>V('leg',{s,at,r});
+const jag=(a,b,n,amp,seed)=>{const R=rnd(seed),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),P=[];for(let i=0;i<=n;i++){const t=i/n,j=(R()-.5)*amp*(i&&i<n?1:0);P.push([a[0]+dx*t-dy/l*j,a[1]+dy*t+dx/l*j])}return P};
+// fine hair scratches: a loose bundle around c in the direction dir
+const hair=(w,l,c,r,dir,n,len,seed)=>{const R=rnd(seed),L=[];for(let i=0;i<n;i++){const a=R()*6.283,q=Math.sqrt(R())*r,x=c[0]+Math.cos(a)*q,y=c[1]+Math.sin(a)*q,d=dir+(R()-.5)*(R()<.2?1.6:.35),h=len*(.35+.9*R())/2;L.push([[x-Math.cos(d)*h,y-Math.sin(d)*h],[x+Math.cos(d)*h,y+Math.sin(d)*h],.0005+.0005*R()])}add({k:'hair',l,...w,L,bb:box(L.flatMap(q=>[q[0],q[1]]),.003)})};
+// deep scratch: dark groove, bare metal on both sides, bright on the side towards the lamp
+const deep=(w,l,a,b,h,seed)=>{const P=jag(a,b,5,.0016,seed),R=rnd(seed+5),H=P.map((_,i)=>h*(i===0?.25:i===1?1:(1-i/(P.length-1))*(.85+.4*R())+.06)),L=[];for(let i=0;i+1<P.length;i++)L.push([P[i],P[i+1],H[i],H[i+1]]);add({k:'deep',l,...w,L,h,a,b,bb:box(P,h*4+.004)});const R2=rnd(seed+9),dir=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let i=0;i<4;i++){const e=.004+.006*i,s=(R2()-.5)*h*5;chip(w,l,[b[0]+Math.cos(dir)*e-Math.sin(dir)*s,b[1]+Math.sin(dir)*e+Math.cos(dir)*s],h*(1.1-.2*i),h*(.8-.15*i),R2()*3,seed+20+i,5)}};
+const rake=(w,l,a,b,n,step,h,seed)=>{const R=rnd(seed),dx=b[0]-a[0],dy=b[1]-a[1],q=Math.hypot(dx,dy);for(let i=0;i<n;i++){const k=(i-(n-1)/2)*step,s=(R()-.5)*.22,e=1-R()*.25;deep(w,l,[a[0]-dy/q*k+dx*s,a[1]+dx/q*k+dy*s],[a[0]-dy/q*k+dx*e,a[1]+dx/q*k+dy*e],h*(.7+.5*R()),seed+31*i+1)}};
+// paint broken off: bare metal, angular
+const chip=(w,l,c,rx,ry,rot,seed,n=13)=>{const P=blob(c,rx,ry,n,rot,seed,n>8?.42:.32);add({k:'chip',l,...w,P,seed,big:Math.min(rx,ry),bb:box(P,.004)})};
+const chips=(w,l,c,r,seed)=>{chip(w,l,c,r,r*.62,seed%3,seed);const R=rnd(seed*7+1);for(let i=0;i<7;i++){const a=R()*6.283,q=r*(1.05+R()*.75),z=r*(.10+.16*R());chip(w,l,[c[0]+Math.cos(a)*q,c[1]+Math.sin(a)*q*.8],z,z*.7,R()*3,seed*13+i,6)}};
+const scuff=(w,l,c,r,dir,seed)=>add({k:'scuff',l,...w,c,r,dir,seed,bb:[c[0]-r*1.4,c[0]+r*1.4,c[1]-r*1.4,c[1]+r*1.4]});
+const dent=(w,l,c,rx,ry,rot,seed)=>add({k:'dent',l,...w,P:blob(c,rx,ry,8,rot,seed,.20),R:Math.min(rx,ry),c,C:(()=>{const R=rnd(seed+3),o=[];for(let i=0;i<3;i++){const a=R()*6.283;o.push([[c[0]+Math.cos(a)*rx*.25,c[1]+Math.sin(a)*ry*.25],[c[0]+Math.cos(a+.25)*rx*1.25,c[1]+Math.sin(a+.25)*ry*1.25],.0011])}return o})(),bb:[c[0]-rx*1.6-ry*.4,c[0]+rx*1.6+ry*.4,c[1]-rx*1.6-ry*.4,c[1]+rx*1.6+ry*.4]});
+const crack=(w,l,paths,h,o={})=>{const L=[];paths.forEach((P,j)=>{const Q=P.length-1;for(let i=0;i<Q;i++)L.push([P[i],P[i+1],h*(j?.7:1)*(1-i/Q)+.0003,h*(j?.7:1)*(1-(i+1)/Q)+.0002])});add({k:'crack',l,...w,L,bb:box(L.flatMap(q=>[q[0],q[1]]),.006),...o})};
+const soot=(w,l,c,r,dir,seed,deepness=1)=>add({k:'soot',l,...w,c,r,dir,seed,deepness,bb:[c[0]-r*2.1,c[0]+r*2.1,c[1]-r*2.1,c[1]+r*2.1]});
+// shell broken open. petals: numbers of the edges whose metal is bent outwards, with their length
+const hole=(w,l,P,petals,o={})=>{const c=[0,1].map(k=>P.reduce((s,p)=>s+p[k],0)/P.length),R=rnd(o.seed||5),F=petals.map(([i,len,lean=0])=>{const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dy=b[1]-a[1],q=Math.hypot(dx,dy);let n=[-dy/q,dx/q];const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if((m[0]-c[0])*n[0]+(m[1]-c[1])*n[1]<0)n=[-n[0],-n[1]];const t=k=>[a[0]+dx*k,a[1]+dy*k],T=[m[0]+n[0]*len+dx*lean,m[1]+n[1]*len+dy*lean];return{n,Q:[a,b,[t(.80)[0]*.45+T[0]*.55+dx*.06,t(.80)[1]*.45+T[1]*.55+dy*.06],T,[t(.22)[0]*.55+T[0]*.45,t(.22)[1]*.55+T[1]*.45]]}});
+ const O=P.flatMap((p,i)=>{const q=P[(i+1)%P.length],f=(z,k)=>{const d=Math.hypot(z[0]-c[0],z[1]-c[1]);return[z[0]+(z[0]-c[0])/d*k,z[1]+(z[1]-c[1])/d*k]};return[f(p,.004+R()*.008),f([p[0]*.6+q[0]*.4,p[1]*.6+q[1]*.4],.002+R()*.009)]});
+ add({k:'hole',l,...w,P,O,F,c,th:.0055,...o,bb:box([...P,...O,...F.flatMap(f=>f.Q)],.018)})};
+const FR=V('front'),BA=V('back'),HE=V('head');
+// ==================== LEVEL 1: scratches and dull places
+hair(FR,1,[.075,.375],.06,-1.0,16,.055,11);hair(FR,1,[-.07,.40],.055,-.7,12,.045,12);hair(FR,1,[.02,.16],.07,-1.1,14,.05,13);hair(FR,1,[-.10,.06],.05,.8,9,.045,14);
+hair(BA,1,[.07,.36],.065,-.9,15,.055,15);hair(BA,1,[-.07,.24],.07,-1.1,16,.06,16);hair(BA,1,[.03,.08],.07,.7,12,.05,17);
+deep(FR,1,[.118,.415],[.050,.285],.0016,101);deep(FR,1,[-.030,.215],[-.092,.130],.0014,102);deep(BA,1,[-.120,.385],[-.015,.225],.0018,103);deep(BA,1,[.045,.150],[.110,.060],.0014,104);
+scuff(FR,1,[-.095,.350],.040,-.7,111);scuff(FR,1,[.075,.09],.036,.6,112);scuff(BA,1,[.090,.255],.044,-.8,113);scuff(BA,1,[-.055,.075],.040,.5,114);
+for(const s of[1,-1]){const A=AR(s,.8),A2=AR(s,2.4),A3=AR(s,.4,.042),L=LG(s,.3),L2=LG(s,2.7),K=LG(s,.1,.06),C=LG(s,3.0,.055);hair(A,1,[.23,0],.045,.5,10,.04,120+s);hair(A2,1,[.25,0],.045,-.6,8,.04,123+s);hair(A3,1,[.47,0],.05,.2,9,.045,126+s);hair(AR(s,2.2,.042),1,[.52,0],.06,.3,10,.05,127+s);hair(L,1,[0,-.20],.07,-1.0,12,.06,129+s);hair(L2,1,[0,-.22],.07,-1.2,11,.06,132+s);hair(K,1,[0,-.66],.06,-1.3,9,.055,135+s);hair(C,1,[0,-.68],.06,1.2,9,.05,138+s);
+ deep(A,1,[.205,.022*s],[.275,-.018*s],.0013,140+s);deep(L,1,[.030*s,-.10],[-.026*s,-.235],.0016,143+s);deep(L2,1,[-.03*s,-.12],[.02*s,-.25],.0015,146+s);deep(K,1,[-.02,-.60],[.018,-.72],.0013,149+s);deep(A3,1,[.50,.014],[.60,-.010],.0012,152+s);
+ scuff(LG(s,0,.07),1,[0,-.455],.030,1.2,155+s);scuff(LG(s,1.2,.085),1,[.0,-.05],.034,-1,158+s);scuff(AR(s,1.4,.055),1,[.20,0],.026,.4,161+s)}
+hair(HE,1,[-.045,.735],.035,-.8,9,.035,171);hair(HE,1,[.055,.62],.035,.6,8,.03,172);hair(HE,1,[-.26,.70],.05,-.9,9,.04,173);hair(HE,1,[.25,.66],.05,.8,9,.04,174);deep(HE,1,[-.026,.782],[-.072,.735],.0012,175);deep(HE,1,[.042,.585],[.080,.612],.0010,176);deep(HE,1,[.24,.76],[.285,.68],.0013,177);
+// ==================== LEVEL 2: dents, paint gone, longer scratches, a crack over the spider, soot
+dent(FR,2,[-.105,.365],.040,.032,.5,201);dent(FR,2,[.060,.185],.032,.026,.2,202);dent(FR,2,[-.055,.045],.030,.024,.7,203);dent(BA,2,[.085,.325],.042,.034,.6,204);dent(BA,2,[-.080,.160],.040,.032,.2,205);dent(BA,2,[.020,.40],.024,.020,0,206);
+rake(FR,2,[.140,.330],[.035,.130],3,.017,.0025,211);rake(BA,2,[-.135,.330],[.010,.120],3,.019,.0029,212);rake(BA,2,[.125,.42],[.050,.350],2,.014,.0021,213);
+chips(FR,2,[.100,.400],.020,221);chips(FR,2,[-.060,.255],.017,222);chips(FR,2,[-.115,.42],.015,223);chips(FR,2,[.05,.03],.015,224);chips(BA,2,[-.095,.41],.021,225);chips(BA,2,[.055,.225],.021,226);chips(BA,2,[-.02,.035],.017,227);chips(BA,2,[.12,.13],.015,228);
+crack(FR,2,[[[.012,.452],[.004,.424],[.016,.398],[-.004,.372],[.008,.340],[-.012,.312],[-.004,.285]],[[.016,.398],[.046,.386],[.060,.368]],[[-.004,.372],[-.034,.366],[-.048,.348]],[[.008,.340],[.030,.324]],[[-.012,.312],[-.036,.300]]],.0021);
+crack(BA,2,[[[.028,.385],[.044,.350],[.028,.318],[.048,.285],[.036,.255]],[[.044,.350],[.080,.342],[.104,.356]],[[.028,.318],[-.006,.308],[-.024,.320]],[[.048,.285],[.076,.272]]],.0021);
+soot(FR,2,[-.015,.095],.038,1.3,231,.8);soot(BA,2,[.095,.185],.042,1.8,232,.8);soot(BA,2,[-.06,.32],.026,1.2,233,.7);
+for(const s of[1,-1]){const A=AR(s,.9,.055),A2=AR(s,2.5,.055),F=AR(s,.6,.042),F2=AR(s,2.3,.042),L=LG(s,.35,.085),L2=LG(s,2.8,.085),K=LG(s,0,.07),C=LG(s,.2,.06),C2=LG(s,3.0,.058);
+ chips(A,2,[.205,.004*s],.019,240+s);chips(A2,2,[.235,.004],.018,243+s);chips(F,2,[.49,.006],.014,246+s);chips(F2,2,[.585,0],.016,249+s);chips(K,2,[.006*s,-.462],.021,252+s);chips(C,2,[.0,-.735],.017,255+s);chips(L2,2,[.01,-.30],.020,258+s);chips(C2,2,[-.004,-.63],.017,261+s);
+ dent(A,2,[.265,-.012*s],.026,.020,.3,264+s);dent(L,2,[-.012*s,-.285],.034,.028,.8,267+s);dent(F2,2,[.485,.0],.024,.018,.2,270+s);dent(C2,2,[.004,-.74],.024,.032,.2,273+s);
+ rake(L,2,[.045*s,-.115],[-.032*s,-.270],2,.016,.0023,276+s);rake(L2,2,[-.040*s,-.09],[.036*s,-.23],2,.017,.0023,279+s);rake(F2,2,[.40,-.02],[.475,.018],2,.012,.0018,282+s);rake(A2,2,[.17,.02*s],[.21,-.03*s],2,.012,.0018,285+s);deep(C,2,[.022,-.80],[-.016,-.93],.0018,288+s)}
+soot(LG(1,.3,.085),2,[.0,-.375],.028,1.4,291,.7);soot(AR(-1,1.0,.055),2,[.30,0],.026,.2,292,.7);
+chips(HE,2,[-.075,.760],.013,295);chips(HE,2,[.27,.735],.018,296);chips(HE,2,[-.255,.63],.016,297);dent(HE,2,[-.065,.590],.018,.014,.3,298);rake(HE,2,[.235,.70],[.300,.60],2,.013,.0019,300);
+crack(HE,2,[[[.056,.672],[.040,.690],[.030,.704]],[[.056,.672],[.072,.690],[.086,.706]],[[.056,.672],[.044,.654],[.046,.636]],[[.056,.672],[.078,.662]],[[.056,.672],[.034,.664]]],.0013,{glass:true});
+crack(HE,2,[[[.010,.790],[.026,.762],[.016,.738],[.036,.716]],[[.026,.762],[.056,.756]],[[.016,.738],[-.006,.726]]],.0016);
+// ==================== LEVEL 3: broken open
+soot(FR,3,[-.080,.300],.092,1.6,301,1);soot(BA,3,[.060,.230],.100,1.7,302,1);soot(FR,3,[.075,.055],.050,1.2,303,1);soot(BA,3,[-.100,.40],.050,1.0,304,1);soot(AR(1,.9,.055),3,[.245,0],.060,.4,305,1);soot(LG(-1,.35,.085),3,[0,-.23],.074,1.5,306,1);soot(LG(1,2.7,.085),3,[0,-.17],.050,1.5,307,.9);soot(LG(1,.1,.06),3,[0,-.80],.044,1.4,308,.9);soot(AR(-1,2.2,.042),3,[.55,0],.042,0,309,.9);soot(HE,3,[-.055,.785],.026,1.4,310,1);soot(HE,3,[.27,.64],.045,1.4,311,1);
+dent(FR,3,[.100,.265],.036,.028,.4,315);dent(BA,3,[-.095,.275],.044,.034,.4,316);dent(LG(1,.2,.085),3,[.0,-.17],.036,.030,.4,317);
+rake(FR,3,[.000,.190],[-.100,.060],3,.018,.0032,321);rake(BA,3,[-.030,.415],[-.140,.215],3,.020,.0034,322);rake(LG(1,.4,.085),3,[.045,-.21],[-.040,-.36],3,.016,.0028,323);rake(LG(1,2.9,.058),3,[-.028,-.60],[.026,-.77],3,.013,.0025,324);rake(AR(-1,.8,.055),3,[.185,-.026],[.29,.024],3,.014,.0026,325);
+chips(FR,3,[.125,.345],.026,331);chips(FR,3,[-.015,.335],.018,332);chips(BA,3,[-.045,.115],.026,333);chips(BA,3,[.115,.36],.024,334);chips(LG(-1,0,.07),3,[0,-.475],.032,335);chips(LG(1,0,.07),3,[-.004,-.49],.028,336);chips(AR(-1,.9,.055),3,[.225,.006],.028,337);chips(AR(1,2.3,.042),3,[.60,0],.022,338);chips(LG(-1,2.9,.058),3,[0,-.68],.026,339);chips(AR(1,.5,.042),3,[.56,0],.020,340);
+hole(FR,3,[[-0.120,.352],[-0.082,.338],[-0.054,.358],[-0.028,.322],[-0.040,.292],[-0.016,.262],[-0.048,.236],[-0.082,.248],[-0.102,.222],[-0.128,.262],[-0.116,.300]],[[1,.026,.1],[3,.022,-.2],[5,.026,.2],[7,.018,0],[9,.024,.1]],{seed:41,skin:[[-0.082,.316],[-0.062,.304],[-0.056,.276],[-0.074,.262],[-0.092,.276],[-0.088,.298]],cuts:[[[-0.080,.304],[-0.066,.276],.0010],[[-0.084,.292],[-0.073,.270],.0008]]});
+crack(FR,3,[[[-.028,.322],[-.008,.334],[.004,.362],[.028,.374]],[[-.008,.334],[.012,.322]]],.0026);crack(FR,3,[[[-.048,.236],[-.036,.205],[-.048,.176],[-.032,.150]],[[-.036,.205],[-.006,.196]]],.0026);crack(FR,3,[[[-.082,.338],[-.090,.372],[-.110,.400]]],.0024);
+hole(BA,3,[[.010,.292],[.044,.272],[.078,.300],[.096,.262],[.132,.250],[.108,.216],[.122,.176],[.080,.172],[.058,.138],[.036,.172],[-.004,.168],[.014,.212],[-.012,.250]],[[0,.026,.1],[2,.030,.15],[4,.024,-.1],[6,.026,.1],[8,.022,0],[10,.026,-.1],[12,.022,.1]],{seed:42,skin:[[.034,.250],[.060,.258],[.078,.236],[.070,.206],[.046,.200],[.032,.222]],cuts:[[[.042,.246],[.066,.214],.0011],[[.052,.250],[.072,.224],.0009]]});
+crack(BA,3,[[[.078,.300],[.086,.336],[.070,.364],[.082,.396]],[[.086,.336],[.116,.346]]],.0026);crack(BA,3,[[[-.012,.250],[-.046,.258],[-.070,.240],[-.104,.252]],[[-.046,.258],[-.054,.288]]],.0026);crack(BA,3,[[[.058,.138],[.050,.104],[.066,.076],[.056,.046]],[[.050,.104],[.022,.094]]],.0026);
+hole(AR(1,.95,.055),3,[[.196,-.026],[.226,-.036],[.262,-.022],[.286,-.030],[.278,.004],[.296,.026],[.256,.030],[.230,.042],[.206,.022],[.180,.010]],[[0,.016,.1],[2,.018,0],[4,.018,.1],[6,.018,-.1],[8,.016,0]],{seed:43,skin:[[.226,-.010],[.252,-.008],[.258,.010],[.236,.018],[.220,.008]],cuts:[[[.228,-.004],[.250,.008],.0009]]});
+crack(AR(1,.95,.055),3,[[[.296,.026],[.322,.018],[.344,.030],[.366,.022]],[[.322,.018],[.330,-.004]]],.0022);crack(AR(1,.95,.055),3,[[[.196,-.026],[.172,-.040],[.150,-.034]]],.0022);
+hole(LG(-1,.35,.085),3,[[-.044,-.176],[-.012,-.160],[.018,-.178],[.046,-.166],[.040,-.208],[.058,-.244],[.024,-.258],[.004,-.290],[-.020,-.262],[-.050,-.260],[-.036,-.222]],[[0,.022,0],[2,.020,.1],[4,.022,0],[6,.022,-.1],[8,.022,.1],[10,.018,0]],{seed:44,skin:[[-.010,-.196],[.014,-.200],[.024,-.226],[.006,-.248],[-.014,-.236],[-.018,-.214]],cuts:[[[-.004,-.204],[.012,-.236],.0011],[[.006,-.202],[.018,-.222],.0009]]});
+crack(LG(-1,.35,.085),3,[[[.004,-.290],[.012,-.324],[-.004,-.352],[.010,-.386]],[[.012,-.324],[.034,-.334]]],.0026);crack(LG(-1,.35,.085),3,[[[.046,-.166],[.060,-.132],[.052,-.100]]],.0024);
+crack(LG(1,2.7,.085),3,[[[0,-.13],[.018,-.165],[.002,-.200],[.020,-.240]],[[.018,-.165],[.046,-.158]],[[.002,-.200],[-.026,-.206]]],.0026);crack(LG(1,.1,.06),3,[[[0,-.60],[.014,-.635],[-.002,-.670],[.014,-.715]],[[.014,-.635],[.036,-.630]],[[-.002,-.670],[-.024,-.680]]],.0024);
+// one leg of the spider (lower outer leg on the right side of the body) is torn off: its bed stays, the stump is bare
+add({k:'leg',l:3,map:'front',L:[[[.054,.3778],[.086,.357],.0078,.0088],[[.086,.357],[.077,.316],.0088,.0080],[[.077,.316],[.050,.246],.0080,.0030]],stump:[.054,.3778],SP:[[.0475,.3835],[.0530,.3850],[.0560,.3815],[.0625,.3800],[.0580,.3770],[.0605,.3725],[.0545,.3740],[.0500,.3705],[.0505,.3760]],bb:[.03,.105,.23,.40]});
+crack(FR,3,[[[.054,.378],[.066,.402],[.058,.424]],[[.054,.378],[.036,.366]]],.0016);
+crack(HE,3,[[[-.050,.676],[-.038,.690],[-.028,.706]],[[-.050,.676],[-.068,.686],[-.084,.706]],[[-.050,.676],[-.042,.656],[-.048,.638]],[[-.050,.676],[-.028,.666]],[[-.050,.676],[-.074,.660]],[[-.038,.690],[-.052,.702]],[[-.068,.686],[-.074,.668]]],.0014,{glass:true});
+chips(AR(-1,.5,.042),3,[.45,.004],.022,351);rake(AR(-1,.6,.042),3,[.36,-.022],[.44,.020],2,.013,.0022,352);chips(AR(1,.8,.055),3,[.37,.0],.018,353);crack(HE,3,[[[.23,.79],[.252,.75],[.236,.712],[.258,.67]],[[.252,.75],[.286,.744]],[[.236,.712],[.206,.70]]],.0024);chips(HE,3,[-.235,.70],.022,345);
+{const F=require(B+'design.js').armor.find(T=>T.fill==='face');add({k:'face',l:3,map:'head',P:F.poly,O:F.outer,th:F.th,c:[.045,.665],bb:box([...F.poly,...F.outer],.016)});crack(HE,3,F.lines.filter((_,i)=>i!==1).map(l=>[l[0],[(l[0][0]+l[1][0])/2+.004,(l[0][1]+l[1][1])/2],l[1]]),.0022)}
+// ---- one point. state t = factor of the suit colour, f = own colour 0..1, w = moment 0..1 inside the level
+const ORD={soot:0,dent:1,scuff:2,hair:4,deep:5,crack:6,chip:3,leg:7,hole:8,face:9};
+const LV=[1,2,3].map(()=>[]);I.forEach((T,i)=>{T.i=i;T.L0=S.LIGHT[T.map](T);T.f=S.MAPS[T.map];const j=Math.sin(i*91.7)*43758.5;T.j=(j-Math.floor(j))*.30});
+// level 1 lies on top of level 2, so nothing of it is missing before level 2 comes
+const A=[...I.filter(T=>T.l===2),...I.filter(T=>T.l===1)].sort((a,b)=>(b.l-a.l)||ORD[a.k]-ORD[b.k]),BB=I.filter(T=>T.l===3).sort((a,b)=>ORD[a.k]-ORD[b.k]);
+const hits=(D,p,n,sec)=>{const r=[];for(const T of D){const q=T.f(p,n,T,sec);if(q&&q[0]>T.bb[0]&&q[0]<T.bb[1]&&q[1]>T.bb[2]&&q[1]<T.bb[3])r.push([T,q])}return r};
+const wo=.0010;// width of an ink line, half
+function paint(H,lv3){const s={t:1,f:[0,0,0],w:null,cut:false};if(!H.length)return s;let when=0;
+ const set=(c,a=1)=>{s.t*=1-a;s.f=s.f.map((v,i)=>v*(1-a)+c[i]/255*a);s.w=a>.95?when:Math.max(s.w===null?0:s.w,when)},mul=k=>{s.t*=k;s.f=s.f.map(v=>v*k);s.w=Math.max(s.w===null?0:s.w,when)};
+ for(const[T,q]of H){const[x,y]=q,[lx,ly]=T.L0,base=lv3?0:T.l-1;when=base+cl(T.j+.35);
+  if(T.k==='soot'){const dx=x-T.c[0],dy=y-T.c[1],d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),al=.5+.5*Math.cos(a-T.dir),R=T.r*(.50+.75*al*al+.55*(noise(Math.cos(a)*5+T.seed,Math.sin(a)*5)-.4)+.35*(noise(Math.cos(a)*15+T.seed,Math.sin(a)*15+4)-.5)),k=d/R;if(k<1){when=base+cl(T.j+.35+.3*k);const D=T.deepness;mul(k<.42?1-.86*D:k<.72?1-.64*D:1-.36*D);if(k<.42&&noise(x*260,y*260)>.80)mul(1.9)}}
+  else if(T.k==='dent'){// hollow: dark on the side of the lamp, light on the far side; outside the bulging edge the other way round
+   const R=T.R,e=sdf(T.P,x,y),v=.55+.9*noise(x*80+T.c[0]*99,y*80),up=k=>sdf(T.P,x+lx*k,y+ly*k),dn=k=>sdf(T.P,x-lx*k,y-ly*k);
+   if(e<0){const sh=up(R*.80)>0,s2=up(R*.36*v)>0;mul(s2?.16:sh?.42:.80);if(!sh){if(dn(.0030*v)>0)set(WH,.95);else if(dn(R*.30)>0)set(WH,.26)}if(sh&&up(.0013*v)>0)set(INK,.95)}
+   else if(e<.0032&&dn(.0034*v)<0)set(WH,.62);else if(e<.0016&&up(.0018*v)<0)set(INK,.75);
+   if(e<R*.4)for(const l of T.C)if(stroke(l,x,y)<0)set(INK,.9);else if(stroke(l,x+lx*.0018,y+ly*.0018)<0)set(WH,.6)}
+  else if(T.k==='scuff'){const dx=x-T.c[0],dy=y-T.c[1],k=Math.hypot(dx,dy)/T.r,u=dx*Math.cos(T.dir)+dy*Math.sin(T.dir),v=-dx*Math.sin(T.dir)+dy*Math.cos(T.dir),n=.65*noise(u*55+T.seed,v*620)+.35*noise(u*130+T.seed,v*1400),g=.40+.62*k*k+.18*(noise(x*70+T.seed,y*70)-.5);if(k<1.35&&n>g){set([168,168,172],n>g+.16?.40:.24)}}
+  else if(T.k==='hair'){for(const l of T.L){const e=stroke(l,x,y);if(e<0){set(HI,.80);break}else if(stroke(l,x+lx*.0011,y+ly*.0011)<0)mul(.55)}}
+  else if(T.k==='deep'){const f=(x,y,g)=>{let m=1;for(const l of T.L){const d=stroke([l[0],l[1],l[2]+g,l[3]+g*.6],x,y);if(d<m)m=d}return m},g=T.h,e=f(x,y,0);when=base+cl(T.j+.1+.5*seg(T.a,T.b,x,y)[1]);
+    let px=T.b[1]-T.a[1],py=T.a[0]-T.b[0];const pl=Math.hypot(px,py)*(px*lx+py*ly<0?-1:1);px/=pl;py/=pl;const u=.35*g+.0009;if(e<0)set(INK,.95);else if(f(x+px*u*1.5,y+py*u*1.5,0)<0)set(WH);else if(f(x-px*.0008,y-py*.0008,0)<0)set(MI);else if(f(x-px*.0020,y-py*.0020,0)<0)mul(.55)}
+  else if(T.k==='chip'){const e=sdf(T.P,x,y);if(e<0){when=base+cl(T.j+.45);const z=Math.min(.0022,T.big*.45);if(sdf(T.P,x+lx*z,y+ly*z)>0)set(DK);else if(sdf(T.P,x-lx*z*.8,y-ly*z*.8)>0)set(WH);else{const v=noise((x-y)*55+T.seed,(x+y)*620);set(v>.66?HI:v<.30?MI:ST)}}else if(e<.0009)set(INK,.9)}
+  else if(T.k==='crack'){let m=1,g=1,h=1;for(const l of T.L){m=Math.min(m,stroke(l,x,y));g=Math.min(g,stroke(l,x+lx*.0021,y+ly*.0021));h=Math.min(h,stroke([l[0],l[1],l[2]+.0012,l[3]+.0010],x,y))}when=base+cl(T.j*.5+.30);if(T.glass){if(m<0)set(WH);else if(h<0)set(INK,.75)}else if(m<0)set(INK);else if(g<0)set(WH,.85)}
+  else if(T.k==='leg'){let m=1;for(const l of T.L)m=Math.min(m,stroke(l,x,y));const o=x*0+(sdfL(T,x+lx*.0022,y+ly*.0022)),u=sdfL(T,x-lx*.0016,y-ly*.0016),d=Math.hypot(x-T.stump[0],y-T.stump[1]);when=.55;if(m<0){if(o>0)set(INK);else if(u>0)set(ST);else{const v=noise(x*40+3,(x+y)*330);set(v>.70?[104,26,32]:v<.30?[34,8,12]:[66,12,18])}}else if(m<.0011)set(INK);
+    // stump: bright broken end
+    if(d<.016){const e=sdf(T.SP,x,y);if(e<-.0011){if(sdf(T.SP,x-lx*.0022,y-ly*.0022)>-.0011)set(WH);else if(sdf(T.SP,x+lx*.0022,y+ly*.0022)>-.0011)set(DK);else set(noise(x*300,y*300)>.6?HI:ST)}else if(e<0)set(INK)}}
+  else if(T.k==='hole'||T.k==='face'){const face=T.k==='face',e=sdf(T.P,x,y),o=sdf(T.O,x,y),th=T.th,d=Math.hypot(x-T.c[0],y-T.c[1]);when=cl(.40+.42*d/Math.max(d-Math.min(e,0),1e-6));let done=false;
+   if(e>-.0002||!face){for(const p of T.F||[]){const g=sdf(p.Q,x,y);if(g<0){const k=p.n[0]*lx+p.n[1]*ly,rim=sdf(p.Q,x+lx*.0022,y+ly*.0022)>0,low=sdf(p.Q,x-lx*.0024,y-ly*.0024)>0,v=noise((x*p.n[0]+y*p.n[1])*40+7,(x*p.n[1]-y*p.n[0])*520);if(g>-.0010)set(INK);else if(k>0?rim:low)set(WH);else if(k>0?low:rim)set(DK);else{const b=.5+.5*k;set([0,1,2].map(i=>MI[i]*(1-b)*.75+HI[i]*b*.92+(v>.68?22:v<.3?-26:0)).map(v=>Math.max(0,Math.min(255,v))))}done=true}else if(!done&&e>0&&g>0&&sdf(p.Q,x+lx*.0075,y+ly*.0075)<0)mul(.34)}}
+   if(done)continue;
+   if(e<0){const far=sdf(T.P,x+lx*th,y+ly*th)>0,near=sdf(T.P,x-lx*th*.75,y-ly*th*.75)>0;
+    if(e>-.0011)set(INK);else if(near)set(WH);else if(sdf(T.P,x-lx*(th*.75+.0014),y-ly*(th*.75+.0014))>0)set(INK);else if(far)set(DK);else{
+     if(face){s.cut=true;s.w=when;return s}
+     // dark undersuit: fine ribbed weave, a few folds, shadow of the shell; a small tear with skin
+     const u=(x+y)/.0052,v=(x-y)/.0052,r=Math.min(Math.abs(u-Math.round(u)),Math.abs(v-Math.round(v)));set(r<.13?[12,13,17]:SUIT);const fo=noise((x*lx+y*ly)*62+T.c[0]*50,(x*ly-y*lx)*20);if(fo>.62)set(SUITL,r<.13?.5:.9);
+     if(T.skin){const tear=(x,y)=>sdf(T.skin,x,y)+.017*(noise(x*75+T.seed,y*75)-.5)+.008*(noise(x*210,y*210+T.seed)-.5)+.0022*(noise(x*800,y*800)-.5)+.002,a=tear(x,y);
+      if(a<.0055){const hu=noise(Math.round(u)*7.3+.5,T.seed+.5),hv=noise(Math.round(v)*5.1+.5,T.seed+9.5),ru=Math.abs(u-Math.round(u)),rv=Math.abs(v-Math.round(v)),thread=ru<.17&&a>-.0010-.0095*hu*hu||rv<.17&&a>-.0010-.0095*hv*hv;
+       if(a<0&&!thread){set(tear(x+lx*.0022,y+ly*.0022)>0?SKIND:SKIN);for(const l of T.cuts||[])if(stroke(l,x,y)<0)set(CUT)}else if(a<0)set(ru<.07||rv<.07?[66,72,86]:INK);else if(a<.0007)set(INK);else if(ru<.10||rv<.10)set([60,66,79])}}
+     if(sdf(T.P,x+lx*.013,y+ly*.013)>0)mul(.36)}}
+   else if(o<0){// paint broken away around the hole
+    const v=noise((x-y)*55+T.c[1]*99,(x+y)*560);set(sdf(T.O,x+lx*.0018,y+ly*.0018)>0?DK:sdf(T.O,x-lx*.0015,y-ly*.0015)>0?WH:v>.62?HI:v<.28?MI:ST);if(e<.0010)set(INK)}
+   else if(o<.0010)set(INK)}}
+ return s}
+const sdfL=(T,x,y)=>{let m=1;for(const l of T.L)m=Math.min(m,stroke(l,x,y));return m};
+const pack=(t,f)=>{const L=Math.max(...f),k=L+t/2;if(k<1e-4)return[0,0,0,255];return[...f.map(v=>cl(v+t/2)*255),127.5+127.5*cl(L/k)]};
+function rows(Tr,y0,y1,q){const M=N*(y1-y0),{o}=G.own(Tr,y0,y1,N,14),a=new Uint8Array(M*4),b=new Uint8Array(M*4),w=new Uint8Array(M*4).fill(255),h=new Uint8Array(M).fill(255),g=new Uint8Array(M).fill(255);for(let i=0;i<M*4;i++)a[i]=b[i]=i%4<3?128:127;const F=I.find(T=>T.k==='face'),U=[...Array(q)].map((_,i)=>(i+.5)/q);
+ for(let k=0;k<M;k++){if(o[k]<0)continue;const t=Tr[o[k]],x=k%N,y=y0+(k/N|0),C=G.at(t,x+.5,y+.5);w[k*4+2]=0;w[k*4+3]=Math.round(noise(C[0][0]*95+C[0][2]*60+7,C[0][1]*95+3)*255);
+  [[A,a,0],[BB,b,1]].forEach(([D,out,ch])=>{const h0=hits(D,C[0],C[1],t.s);if(!h0.length)return;let T=0,W=0,c=0,cut=0,n=0;const f=[0,0,0];for(const v of U)for(const u of U){const[p,nn]=G.at(t,x+u,y+v),H=[];for(const[Q]of h0){const z=Q.f(p,nn,Q,t.s);if(z)H.push([Q,z])}const r=paint(H,!!ch);if(r.cut){cut++;continue}n++;T+=r.t;for(let i=0;i<3;i++)f[i]+=r.f[i];if(r.w!==null){c++;W+=r.w}}
+   if(!n){out.set([0,0,0,255],k*4);w[k*4+ch]=Math.round(.8*85+170);return}if(!c)return;out.set(pack(T/n,f.map(v=>v/n)).map(Math.round),k*4);w[k*4+ch]=Math.max(1,Math.round(ch?Math.min(2.97,2.04+.93*W/c)*85:Math.min(1.97,W/c)*85))});
+  const z=F.f(C[0],C[1],F,t.s);if(z&&z[0]>F.bb[0]&&z[0]<F.bb[1]&&z[1]>F.bb[2]&&z[1]<F.bb[3]){const[lx,ly]=F.L0,th=F.th,d=Math.max(sdf(F.P,...z)+.0011,sdf(F.P,z[0]-lx*th*.75,z[1]-ly*th*.75),sdf(F.P,z[0]+lx*th,z[1]+ly*th));h[k]=Math.max(0,Math.min(255,Math.round(127.5+d/.02*127.5)));if(d<.012){const r=Math.hypot(z[0]-F.c[0],z[1]-F.c[1]),e=sdf(F.P,...z);g[k]=Math.round(cl(.40+.42*r/Math.max(r-Math.min(e,0),1e-6))*255)}}}
+ return{a,b,w,h,g}}
+const small=a=>{const h=N/2,o=Buffer.alloc(h*h*4);for(let y=0;y<h;y++)for(let x=0;x<h;x++)for(let c=0;c<4;c++){const i=(2*y*N+2*x)*4+c;o[(y*h+x)*4+c]=(a[i]+a[i+4]+a[i+N*4]+a[i+N*4+4]+2)>>2}return o};
+const quart=a=>{const h=N/2,o=new Uint8Array(h*h);for(let y=0;y<h;y++)for(let x=0;x<h;x++){const i=2*y*N+2*x;o[y*h+x]=(a[i]+a[i+1]+a[i+N]+a[i+N+1]+2)>>2}return o};
+if(!isMainThread){const{y0,y1,q}=workerData;parentPort.postMessage(rows(TRI(),y0,y1,q))}
+// pieces of metal that fall: level 2 at the chips, level 3 at the broken edges. No sparks: there are no cables in this suit
+function points(){const A=G.triangles(),out=[],put=(lv,T,x,y)=>{let b=null,bd=.012;for(const t of A){if(t.s===G.EYE)continue;const q=[0,1,2].map(k=>(t.p[0][k]+t.p[1][k]+t.p[2][k])/3),n=[0,1,2].map(k=>(t.n[0][k]+t.n[1][k]+t.n[2][k])/3),z=T.f(q,n,T,t.s);if(!z)continue;const d=Math.hypot(z[0]-x,z[1]-y);if(d<bd){bd=d;b=[...q,...n]}}if(b)out.push([lv,...b])};
+ for(const T of I.filter(T=>T.k==='chip'&&T.l===2&&T.big>.0085).slice(0,40).filter((_,i)=>i%3===0).slice(0,6))put(12,T,(T.bb[0]+T.bb[1])/2,(T.bb[2]+T.bb[3])/2);for(const T of I.filter(T=>T.k==='hole'))for(let i=0;i<T.P.length;i+=3)put(13,T,...T.P[i]);
+ const b=Buffer.alloc(4+out.length*28);b.writeUInt32LE(out.length,0);out.flat().forEach((v,i)=>b.writeFloatLE(v,4+i*4));fs.writeFileSync(OUT+'points.bin',b);console.log('pieces of metal',out.length)}
+if(isMainThread&&require.main===module){require((USM_ROOT+'work/ultra/figures/tools/low.js'))();const n=3,t0=Date.now(),q=+process.argv[2]||3;fs.mkdirSync(OUT,{recursive:true});
+ Promise.all([...Array(n).keys()].map(j=>new Promise((ok,no)=>{const w=new Worker(__filename,{workerData:{y0:Math.floor(N*j/n),y1:Math.floor(N*(j+1)/n),q}});w.on('message',ok);w.on('error',no)}))).then(R=>{const J=f=>Buffer.concat(R.map(r=>Buffer.from(r[f]))),{dds}=require((USM_ROOT+'work/suits/tools/paintkit.js')),w=J('w');
+  // the moment reaches three texels beyond every mark: the smooth edge then comes from the picture, not from the switch
+  for(let r=0;r<8;r++)for(const c of[0,1]){const ad=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=(y*N+x)*4+c;if(w[i]<255)continue;let m=255;for(const j of[-4,4,-N*4,N*4])if(w[i+j]<m)m=w[i+j];if(m<255)ad.push(i,m)}for(let i=0;i<ad.length;i+=2)w[ad[i]]=ad[i+1]}
+  const BIG=OUT.replace(/damage.$/,'damage_4096/');fs.mkdirSync(BIG,{recursive:true});for(const f of'ab'){const d=J(f);fs.writeFileSync(BIG+'armor_'+f+'.dds',dds({w:N,h:N,data:d},true));fs.writeFileSync(OUT+'armor_'+f+'.dds',dds({w:N/2,h:N/2,data:small(d)},true))}fs.writeFileSync(OUT+'armor_when.dds',(()=>{const H=require(B+'bake.js').half;return G.argb(H(H(w,N),N/2),N/4)})());fs.writeFileSync(OUT+'hole3.dds',G.mips4(quart(J('h'))));
+  const g=quart(J('g')),h=N/4,o=new Uint8Array(h*h*4);for(let y=0;y<h;y++)for(let x=0;x<h;x++){const Q=[[0,0],[0,1],[1,0],[1,1]].map(([a,b])=>(2*y+a)*N/2+2*x+b),k=(y*h+x)*4;o[k]=o[k+1]=255;o[k+2]=Q.reduce((s,i)=>s+g[i],0)>>2;o[k+3]=Q.reduce((s,i)=>s+w[((i/(N/2)|0)*2*N+(i%(N/2))*2)*4+3],0)>>2}fs.writeFileSync(OUT+'grow.dds',G.argb(o,h));
+  fs.writeFileSync(OUT+'damage.ini','; Doomsday Suit: shell of metal over a dark undersuit\r\n[Damage]\r\nOpen=0.35\r\nOpenHead=0.6\r\nClose=1.8\r\nScraps=0\r\nSparks=1\r\nFlicker=0\r\nFaceFrom=3\r\nHelmet=1\r\n');
+  points();console.log('damage set of doomsday',(Date.now()-t0)/1000|0,'s')})}

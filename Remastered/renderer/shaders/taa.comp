@@ -1,0 +1,20 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+// smoothing over time: every picture is shifted by a part of a pixel, the pictures before are looked up where the surface was and mixed in
+// pc.m = view of the picture before (not shifted), pc.a = history texture, history to write, colour to write, has history; pc.b.xy = shift in parts of the picture. The history holds only the part that was drawn: a.w bit 0 there is one, 1.. and 15.. where the part begins now; b.w the same for the picture before, b.z its size (two times 14 bits)
+layout(local_size_x=8,local_size_y=8) in;
+vec3 squeeze(vec3 c){return c/(1+max(c.r,max(c.g,c.b)));}
+vec3 widen(vec3 c){return c/max(1-max(c.r,max(c.g,c.b)),1e-3);}
+vec3 ycc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0,-.5)),dot(c,vec3(-.25,.5,-.25)));}
+vec3 rgb(vec3 c){return vec3(c.x+c.y-c.z,c.x+c.z,c.x-c.y-c.z);}
+ivec2 two(int v){return ivec2(v&16383,v>>14&16383);}
+vec3 old(vec2 uv){vec2 s=vec2(textureSize(T[pc.a.x],0)),p=uv*vec2(F.size)-vec2(two(floatBitsToInt(pc.b.w)))-.5,i=floor(p),f=p-i;vec2 w0=f*(-.5+f*(1-.5*f)),w1=1+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2;vec2 t0=(i-.5)/s,t3=(i+2.5)/s,t12=(i+.5+w2/w12)/s;
+#define H(hx,hy) textureLod(sampler2D(T[pc.a.x],Cla),vec2(hx,hy),0).rgb
+ vec3 c=H(t12.x,t12.y)*w12.x*w12.y+H(t12.x,t0.y)*w12.x*w0.y+H(t0.x,t12.y)*w0.x*w12.y+H(t3.x,t12.y)*w3.x*w12.y+H(t12.x,t3.y)*w12.x*w3.y;float w=w12.x*w12.y+w12.x*w0.y+w0.x*w12.y+w3.x*w12.y+w12.x*w3.y;return max(c/w,vec3(0));}
+void main(){ivec2 ip=ivec2(gl_GlobalInvocationID.xy);if(any(greaterThanEqual(ip,F.size)))return;vec2 uv=(vec2(ip)+.5)/vec2(F.size);
+ vec3 a=vec3(0),b=vec3(0),cur=vec3(0);float best=-1,wsum=0;ivec2 bq=ip;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ivec2 q=clamp(ip+ivec2(x,y),ivec2(0),F.size-1);vec3 c=ycc(squeeze(texelFetch(T[F.colTex],q,0).rgb));a+=c;b+=c*c;vec2 d=vec2(x,y)-pc.b.xy*vec2(F.size);float w=exp(-5.*dot(d,d));cur+=c*w;wsum+=w;float z=texelFetch(T[F.gDepth],q,0).r;if(z>best){best=z;bq=q;}}
+ a/=9;b=sqrt(max(b/9-a*a,vec3(0)));cur/=wsum;vec3 o=cur;
+ if((pc.a.w&1)!=0){vec2 h0=vec2(two(floatBitsToInt(pc.b.w))),h1=h0+vec2(two(floatBitsToInt(pc.b.z)));vec3 P=worldPos((vec2(bq)+.5)/vec2(F.size),max(best,1e-5));vec4 h=pc.m*vec4(P,1);vec2 pu=h.xy/h.w*.5+.5;vec2 mo=(vec2(bq)+.5)/vec2(F.size)-pc.b.xy-pu;uint way=texelFetch(TU[F.gId],bq,0).r;bool known=way>>31!=0;if(known)mo+=wayOut(way)/vec2(F.size);vec2 hu=uv-mo;
+  if(h.w>0&&all(greaterThan(hu,vec2(0)))&&all(lessThan(hu,vec2(1)))&&all(greaterThanEqual(hu*vec2(F.size),h0))&&all(lessThanEqual(hu*vec2(F.size),h1))){vec3 p=ycc(squeeze(old(hu)));uint cls=uint(texelFetch(T[F.gAlb],bq,0).a*255+.5);bool mv=best>0&&!known&&(cls==C_FIGURE||cls==C_CAR);float g=mv?1.:1.35;vec3 r=p-a;vec3 u=abs(r)/max(b*g,vec3(1e-4));float m=max(u.x,max(u.y,u.z));if(m>1)p=a+r/m;o=mix(p,cur,mv?.16:.09);}}
+ vec3 c=widen(max(rgb(o),vec3(0)));float gl=texelFetch(T[F.colTex],ip,0).a;imageStore(W[pc.a.y],ip-two(pc.a.w>>1),vec4(c,1));imageStore(W[pc.a.z],ip,vec4(c,gl));}

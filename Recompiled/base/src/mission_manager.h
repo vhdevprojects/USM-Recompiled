@@ -1,0 +1,143 @@
+#pragma once
+
+#include "fixedstring.h"
+#include "float.hpp"
+#include "variable.h"
+
+#include <vector.hpp>
+
+struct entity_base;
+struct mString;
+struct mission_manager_script_data;
+struct mission_table_container;
+struct po;
+struct region;
+struct resource_key;
+struct trigger;
+
+struct mission_manager {
+    int field_0;
+    int field_4;
+    int field_8;
+    int field_C;
+    int field_10;
+    mission_table_container *m_global_table_container;
+    mission_table_container *m_district_table_containers[1];
+    int field_1C;
+    int field_20;
+    int field_24;
+    int field_28;
+    int field_2C;
+    int field_30;
+    int field_34;
+    int m_district_table_count;
+    mission_manager_script_data *m_script_to_load;
+    mission_manager_script_data *m_script;
+    int field_44[3];
+    bool m_unload_script;
+    int field_54;
+    int field_58;
+    int field_5C;
+    float *field_60;
+    float field_64;
+    int field_68;
+    float *field_6C;
+    int field_70;
+    int field_74;
+    float *field_78;
+    float *field_7C;
+    bool field_80;
+    int field_84;
+    fixedstring<8> field_88;
+    fixedstring<8> field_A8;
+    int field_C8;
+    bool field_CC;
+    fixedstring<8> field_D0;
+    int hero_switch_frame;
+    float field_F4;
+    float field_F8;
+    int field_FC;
+
+    mission_manager();
+
+    int get_district_table_count() const
+    {
+        return this->m_district_table_count;
+    }
+
+    mission_table_container *get_district_table(int a2)
+    {
+        return this->m_district_table_containers[a2];
+    }
+
+    mission_table_container *get_global_table()
+    {
+        return this->m_global_table_container;
+    }
+
+    void prepare_unload_script();
+
+    void force_mission(int a2, const char *a3, int a4, const char *a5);
+
+    bool get_script(mission_manager_script_data *return_script_data);
+
+    void kill_braindead_script();
+
+    void sort_district_priorities();
+
+    void sub_5BACA0(Float a2);
+
+    void sub_5BB220(Float a2);
+
+    void frame_advance(Float a2);
+
+    void load_script(const mission_manager_script_data &a2);
+
+    int run_script(const mission_manager_script_data &arg0);
+
+    void set_real_time();
+
+    void render_fade();
+
+    void show_mission_loading_panel(const mString &a1);
+
+    void update_hero_switch();
+
+    int add_global_table(const resource_key &a2);
+
+    void add_district_table(void *a2, region *a3);
+
+    void unlock();
+
+    void lock();
+
+    void unload_script_now();
+
+    void unload_script_if_requested();
+
+    entity_base *get_mission_key_entity() const;
+
+    trigger *get_mission_key_trigger() const;
+
+    _std::vector<float> *get_mission_nums();
+
+    _std::vector<mString> *get_mission_strings();
+
+    void set_mission_key_po(const po &a2);
+
+    po get_mission_key_po() const;
+
+    bool is_story_active() const;
+
+    bool is_mission_active() const;
+
+    void get_missions_nums_by_index(int a2, const char *a3, int a4, _std::vector<float> *nums_result);
+
+    int sub_5C5BD0() const;
+
+    static mission_manager *&s_inst;
+
+    static mString &current_mission_debug_title;
+};
+
+extern void mission_manager_patch();

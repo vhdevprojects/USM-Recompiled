@@ -1,0 +1,9 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+// a: source texture, target image, mode (0 first, 1 down, 2 up with add of a.w)
+layout(local_size_x=8,local_size_y=8) in;
+void main(){ivec2 ip=ivec2(gl_GlobalInvocationID.xy);ivec2 sz=imageSize(W[pc.a.y]);if(any(greaterThanEqual(ip,sz)))return;vec2 uv=(vec2(ip)+.5)/vec2(sz);vec2 t=1/vec2(textureSize(T[pc.a.x],0));vec3 c=vec3(0);
+ if(pc.a.z<2){float sc=pc.a.z==0?2.:1.;for(int y=0;y<4;y++)for(int x=0;x<4;x++){vec4 s4=textureLod(sampler2D(T[pc.a.x],Cla),uv+t*sc*(vec2(x,y)-1.5),0);vec3 s=s4.rgb;if(pc.a.z==0)s*=smoothstep(.05,.5,s4.a);if(pc.a.z==0){float m=max(s.r,max(s.g,s.b));s*=max(m-pc.b.x,0.)/max(m,1e-3);s=min(s,vec3(4));}c+=s/16;}}
+ else{for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)c+=textureLod(sampler2D(T[pc.a.x],Cla),uv+t*vec2(x,y)*1.2,0).rgb*float((2-abs(x))*(2-abs(y)))/16.;c+=texelFetch(T[pc.a.w],ip,0).rgb;}
+ imageStore(W[pc.a.y],ip,vec4(c,1));}

@@ -1,0 +1,28 @@
+'use strict';const USM_ROOT=require('../../../../../../root.js');
+// Life Story Suit, 2010s chapter (Spider-Man: Life Story #6, 2019; game version of 2023): silver helmet as a real shell with a stepped rim round the face, wedge on the forehead, dark bands beside it, ear discs and chin bar; pouches at the belt.
+// Reference: refs/pics/B/life_story_game.jpg (front; the back of the helmet is not shown: plain shell). The visor stays drawn light on the mask, parts cannot be transparent.
+const S=require('../_solid.js'),{add,sub,norm,cross,HEAD,P}=S,F=require('../../../suitart/kernel/basefigure_spider.js'),{V}=require((USM_ROOT+'work/suits3/miles/tools/sharedparts.js')),g=P.garment('spider');
+const ok=v=>v.p[1]>.53&&Math.abs(v.p[0])<.16,C=[0,.655,.075];
+const half=[[0,.740],[.056,.738],[.089,.714],[.109,.665],[.109,.610],[.088,.560],[.050,.536],[0,.534]],full=[...half,...half.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
+const op=(x,y)=>{let d=9,s=1;for(let i=0,j=full.length-1;i<full.length;j=i++){const a=full[i],b=full[j],X=b[0]-a[0],Y=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*X+(y-a[1])*Y)/(X*X+Y*Y)));d=Math.min(d,Math.hypot(x-a[0]-X*t,y-a[1]-Y*t));if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])s=-s}return s*d};
+g.dome({name:'head_shell',layer:'shell',center:C,down:2.34,rows:30,cols:60,gap:.0165,thick:.012,soft:7,bone:5,ok,hole:(a,p)=>{const d=[Math.sin(p)*Math.sin(a),Math.cos(p),Math.sin(p)*Math.cos(a)],q=add(C,d,g.ray(C,d,ok));return q[2]<.05?9:1+(op(F.face(q[0],q[2]),q[1])-.007)/.05}});
+// rim round the face
+{const N=64,at=(a,y)=>{const d=[Math.sin(a),0,Math.cos(a)],c=[0,y,.055];return add(c,d,g.ray(c,d,v=>v.p[1]>.5&&Math.abs(v.p[0])<.16))},spot=(u,y)=>{let a=0,b=2;for(let i=0;i<24;i++){const m=(a+b)/2,p=at(m,y);Math.abs(F.face(p[0],p[2]))<Math.abs(u)?a=m:b=m}return at((a+b)/2*Math.sign(u||1),y)};
+ const inn=S.rays(full,[0,.640],N,half.slice(1,-1).flatMap(([x,y])=>[[x,y],[-x,y]])),ST=[[.0180,-.002],[.0180,.0180],[.0150,.0208],[.0110,.0208],[.0095,.0170],[.0050,.0160],[.0038,.0185],[.0010,.0170],[0,.0100],[0,-.004]];
+ const nr=inn.map(([u,y])=>{const p=spot(u,y);return norm([p[0],(y-.640)*.55,p[2]-.055])});
+ S.solid(g,{name:'head_rim',layer:'rim',w:HEAD,crease:34,polys:S.loft(ST.map(([o,h],k)=>inn.map(([u,y],i)=>{const l=Math.hypot(u,y-.640),q=spot(u+u/l*o,Math.min(.765,y+(y-.640)/l*o));return{p:add(q,nr[i],h),uv:[.25,(k+.5)/10]}})),true)})}
+// strip over the head: angle from the front over the crown, half width by angle
+const strip=(name,layer,e0,e1,n,w,cols,h,side=0)=>{const R=[];for(let i=0;i<=n;i++){const t=i/n,e=e0+(e1-e0)*t,f=(l,o)=>{const d=norm([Math.sin(l),Math.cos(l)*Math.sin(e),Math.cos(l)*Math.cos(e)]);return add(C,d,g.ray(C,d,ok)+o)},W=w(t)/.125,s=side/.125,r=[{p:f(s-W,.004),uv:[.02,t]}];cols.forEach(([x,o])=>r.push({p:f(s+x*W,h(t)*o),uv:[.5+.46*x,t]}));r.push({p:f(s+W,.004),uv:[.98,t]});R.push(r)}S.solid(g,{name,layer,w:HEAD,crease:30,polys:S.loft(R)})};
+const ss=S.ss;strip('head_wedge','wedge',.30,2.30,22,t=>.0285+.0275*ss(t/.42)-.012*ss((t-.62)/.38),[[-1,.78],[-.90,1],[-.50,1.03],[-.46,.94],[-.03,1.02],[0,.96],[.03,1.02],[.46,.94],[.50,1.03],[.90,1],[1,.78]],t=>.0275-.004*ss((.08-t)/.08)-.006*ss((t-.8)/.2));
+for(const s of[-1,1])strip('head_band','band',.84,2.45,16,()=>.0068,[[-1,.8],[-.6,1],[.6,1],[1,.8]],()=>.0215,s*.0720);
+// ear discs, chin bar
+for(const s of[-1,1]){const c=[0,.628,.045],z=[s,0,0],b=add(c,z,g.ray(c,z,ok)+.010),R=[[-.012,.0280,.1],[.0085,.0280,.3],[.0115,.0250,.5],[.0115,.0175,.6],[.0085,.0165,.7],[.0085,.0100,.8],[.0110,.0085,.9]].map(([d,r,v])=>[...Array(20)].map((_,i)=>{const a=i/20*2*Math.PI;return{p:[b[0]+s*d,b[1]+Math.sin(a)*r,b[2]+Math.cos(a)*r*1.05],uv:[.25,v]}}));S.solid(g,{name:'head_ear',layer:'ear',w:HEAD,crease:30,polys:S.loft(R)})}
+{const y0=.5335,z=g.ray([0,y0,.055],[0,0,1],v=>v.p[1]>.5)+.055,n=norm([0,-.22,1]),y=norm([0,1,.22]),x=[1,0,0];S.block(g,{name:'head_chin',layer:'chin2',c:add([0,y0-.004,z],n,.006),x,y,z:n,h:[.0330,.0168,.0110],w:HEAD,bevel:.004,top:.92,bot:.66});S.block(g,{name:'head_chin',layer:'chin',c:add([0,y0+.002,z],n,.0150),x,y,z:n,h:[.0250,.0115,.0055],w:HEAD,bevel:.003,top:1,bot:.78})}
+// pouches at both sides of the belt
+const wn=p=>{const l=g.B.V.map(v=>[S.len(sub(v.p,p)),v]).sort((a,b)=>a[0]-b[0]).slice(0,12),m=new Map();for(const[d,v]of l)for(const[b,q]of v.w)m.set(b,(m.get(b)||0)+q/(d+.01));const e=[...m].sort((a,b)=>b[1]-a[1]).slice(0,4),t=e.reduce((q,x)=>q+x[1],0);return e.map(([b,q])=>[b,q/t])};
+for(const s of[-1,1]){const z=norm([s*.92,0,.28]),c=[0,.082,0],p=add(c,z,g.ray(c,z,v=>Math.abs(v.p[0])<.2&&v.p[1]>-.05)+.016),x=norm(cross([0,1,0],z)),w=wn([0,.075,.05]);S.block(g,{name:'pouch',layer:'pouch',c:p,x,y:[0,1,0],z,h:[.033,.034,.019],w,bevel:.006,top:1,bot:.94});S.block(g,{name:'pouch',layer:'flap',c:add(add(p,[0,.016,0]),z,.0035),x,y:[0,1,0],z,h:[.0348,.0200,.0190],w,bevel:.005});S.block(g,{name:'pouch',layer:'clip',c:add(add(p,[0,.004,0]),z,.0245),x,y:[0,1,0],z,h:[.0065,.0080,.0025],w,bevel:.0015})}
+g.scaleOf={shell:1.2,rim:1,wedge:1.4,band:.8,ear:1,chin:1,chin2:1,pouch:.7,flap:.7,clip:.5};
+S.write(g,__dirname,c=>{const[u,v]=S.place(g,c),M=k=>[...k,190];switch(c.layer){case'shell':return M(Math.abs(c.y-.560)<.0016?[92,98,108]:[172,178,190]);
+ case'rim':{const k=v*10-.5;return k<3.4?M([186,192,204]):k<5.2?[40,42,48,110]:k<8.2?M([222,226,236]):[34,35,40,110]}
+ case'wedge':{const x=Math.abs(u-.5)/.46;return x<.03||Math.abs(x-.47)<.03?M([104,110,122]):M(x>.94?[132,138,150]:[198,204,215])}
+ case'band':return[42,44,50,110];case'ear':return v>.66&&v<.78?M([92,98,108]):M([176,182,194]);case'chin':return M([196,202,213]);case'chin2':return[46,48,55,110];case'pouch':return[52,47,46,100];case'flap':return[66,60,58,100];default:return M([190,194,204])}});

@@ -1,0 +1,6 @@
+// Upgraded Suit (Marvel's Spider-Man 2, 2023): small fine spider inside the V, wide red band on the outer arm down to the back of the hand, raised red rim with horn. Source: refs/B.json
+const B=require('./_b.js');
+module.exports={oldEyes:false,material:'cloth',web:{kind:'slight',loose:1},colors:{'#3c4257i':'#282b34i'},lens:{rim:.0032,depth:.0022,curve:.25,kind:'mesh'},sign:{raise:1},
+paint:(T,old)=>{const R='#dc2f2f',H={head:12,headRing:.050},em=T.em('miles',.86,.385),eye=B.eye(T,{le:['M.0230 .628L.036 .646L.060 .664L.0935 .6770L.0955 .650L.082 .627L.060 .616L.038 .617Z',[0,3]],fr:['M.0085 .632L.024 .658L.046 .679L.080 .694L.1080 .7170L.1130 .674L.109 .642L.092 .615L.060 .602L.030 .609Z',[0,4]],
+  base:'#282b34i',web:{w:.0032,color:R,...H},rim:R,rimHi:'#ff7a70',white:'#eceeefw',shade:'#b7bcc4w'});
+ return c=>{c.own=true;const f=c.zone==='torso'&&c.z>0;B.webs(c,(d,o)=>[[d,c.zone==='head'?{...o,...H}:{...o,torso:24,torsoRing:.044}]],()=>B.shapes(c,(d,k)=>f&&(k===R+'s'||k==='#14151ci')?9:d,()=>old.paint(c)));if(f){const e=T.front(c,()=>em(T.px(c),c.y));c.shape(e-.0040,'#14151ci');c.shape(e,R+'s')}if(c.zone==='arm'){const a=c.arm*.045;c.shape(T.I(Math.abs(a-.004)-.031+.010*Math.max(0,Math.min(1,(c.ax-.44)/.12)),T.I(.215-c.ax,c.ax-.76)),R,{line:.0042})}eye(c)}}};

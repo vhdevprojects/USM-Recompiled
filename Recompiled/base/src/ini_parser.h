@@ -1,0 +1,26 @@
+#pragma once
+
+#include "variable.h"
+
+struct os_developer_options;
+
+namespace ini_parser {
+
+extern void parse(const char *ini_filename, os_developer_options *a2);
+
+extern int get_token(char **a1, int *a2, int *a3);
+
+extern signed int build_token(char *a1, char *a2);
+
+extern void new_line(char *lpBuffer);
+
+inline auto &filename = var<char[255]>(0x009682F8);
+
+extern int &scan_pos;
+extern char *&line;
+extern char &token;
+extern char &stored_token;
+extern char &stored_type;
+extern char &stored_num;
+
+}  // namespace ini_parser

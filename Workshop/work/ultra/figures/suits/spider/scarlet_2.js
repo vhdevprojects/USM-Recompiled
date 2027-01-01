@@ -1,0 +1,2 @@
+// Kaine as Scarlet Spider (2012): true black, large angular wedge lenses fading from red to pink-white, no rim. Sources: refs/C.json
+module.exports={web:{kind:'flat'},lens:{outline:'M.0170 .6280L.0460 .6540L.0820 .6760L.1160 .6960L.1120 .6640L.0920 .6340L.0600 .6160Z',corners:[0,3],scale:[1,1],move:[0,0],inset:0,rim:0,depth:.0006,curve:.3,kind:'curved',glow:.3,color:'#ffb4aaw',shade:'#e8232aw'}};

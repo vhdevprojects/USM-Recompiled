@@ -1,0 +1,16 @@
+'use strict';
+// node sheet.js [part 0-3] : out/poses_sheet_3.png: today's pose beside its correction, then the new poses. With a number only that row, bigger cells (to look at details).
+const fs=require('fs'),{execFileSync}=require('child_process'),R=require('./render.js'),{L,K,P,C,D}=R,S=K.S;
+// Carnage's poses of today: the jaw stands at another place in the bone file, so they get their skin file here
+{const m=S.figure('carnage','classic1992'),mp=k=>k===7?39:k>7&&k<40?k-1:k,SP=S.U+'work/suits/pose/d/CARNAGE_';for(const a of['CNG_JmpAttkLeap','CNG_Attack2Lt_1','CNG_JmpLnd']){const b=fs.readFileSync(SP+a+'.out'),n=b.readUInt32LE(0),c=b.readUInt32LE(4),nb=m.inv.length,o=Buffer.alloc(16+c*nb*48);o.writeUInt32LE(nb,0);o.writeUInt32LE(c,4);for(let f=0;f<c;f++)for(let k=0;k<nb;k++){const I=m.inv[k],g=(r,q)=>b.readFloatLE(16+(f*n+mp(k))*64+r*16+q*4);for(let q=0;q<3;q++)for(let r=0;r<4;r++)o.writeFloatLE(r<3?I.R[r][0]*g(0,q)+I.R[r][1]*g(1,q)+I.R[r][2]*g(2,q):I.t[0]*g(0,q)+I.t[1]*g(1,q)+I.t[2]*g(2,q)+g(3,q),16+(f*nb+k)*48+q*16+r*4)}fs.writeFileSync(D+'carnage_'+a+'.skin',o)}}
+const W='webbed_2002',DD='doomsday',rows=[
+ [['crchidl',W],['crouch',W],['jmp2lnd',DD],['landing',DD],['swingexit',W],['spread',W],['v_shock'],['v_roar']],
+ [['v_jump'],['v_crouch'],['v_claw'],['v_reach'],['c_attack'],['c_stalk'],['c_land'],['c_crouch']],
+ [['crouch_web',W],['thwip',DD],['swing',W],['upside',DD],['leap',W],['wall',DD],['perch',W],['crossed',DD]],
+ [['cool',W],['loud',DD],['calm',W],['hat','noir'],['v_stalk'],['c_frenzy'],['c_leap']]];
+const part=process.argv[2],use=part===undefined?rows:[rows[+part].slice(0,4),rows[+part].slice(4)],w=part===undefined?520:760,h=part===undefined?600:800,cols=Math.max(...use.map(r=>r.length)),TW=w*cols,TH=h*use.length,V=[],T=[],webs=[];
+use.forEach((r,j)=>r.forEach(([n,su],i)=>{const x=i*w,y=j*h,t=C.TODAY[n];if(t){const f=t[0].split('_')[0],fig=f+'-'+(su||C.DEF[f])+'_new_l2',c=C.cam(fig,D+t[0]+'.skin',t[1],t[2],t[3],w/h,null,1.2);c[1]+=.03/c[2];V.push(`view ${x} ${y} ${w} ${h} ${D}${fig} 1 0 ${t[2]} ${t[3]} ${c.map(q=>q.toFixed(5)).join(' ')} ${D}${t[0]}.skin ${t[1]}`);T.push(`text ${x+8} ${y+8} 20 today`)}else{const v=R.view(x,y,w,h,n,su||C.DEF[P[n].fig||'spider'],1.2,.03);V.push(v.line);webs.push([x,y,n,v.c,v.fig]);T.push(`text ${x+8} ${y+8} 20 ${n}: ${P[n].title}`)}}));
+const im=R.shoot(V,TW,TH);for(const[x,y,n,c,f]of webs){R.web(im,x,y,w,h,n,c);R.prop(im,x,y,w,h,n,c,f)}
+const tf=D+'text.png',jf=D+'text.txt';fs.writeFileSync(jf,`maps ${D}soft.raw ${D}ink.raw\nimg ${tf} ${TW} ${TH}\n${T.join('\n')}\nend\n`);execFileSync(K.HERE+'fig/build/figshot.exe',[jf,K.HERE+'fig/tools/figshot.hlsl']);const tx=L.decodePNG(fs.readFileSync(tf)),b0=[...tx.data.slice((TW*TH-1)*4,(TW*TH-1)*4+3)];
+for(let y=0;y<TH;y++){const t=(y%h)/h,bg=[.90+(.70-.90)*t,.885+(.70-.885)*t,.85+(.725-.85)*t];for(let x=0;x<TW;x++){const o=(y*TW+x)*4,a=im.data[o+3]/255,e=x%w<2||y%h<2?.75:1;for(let k=0;k<3;k++)im.data[o+k]=im.data[o+k]*a+bg[k]*255*e*(1-a);im.data[o+3]=255;if(y%h<60&&[0,1,2].some(k=>Math.abs(tx.data[o+k]-b0[k])>1))for(let k=0;k<3;k++)im.data[o+k]=tx.data[o+k]}}
+const out=K.HERE+'out/'+(part===undefined?'poses_sheet_3':'look_'+part)+'.png';fs.writeFileSync(out,L.encodePNG(im));fs.unlinkSync(tf);fs.unlinkSync(jf);console.log(out,TW,TH);

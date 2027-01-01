@@ -1,0 +1,21 @@
+'use strict';
+// node suits/spider/standard_palm.js : last step after standard_trace.js. The web of the game's own picture is broken at the ball of the thumb (stray closed loop on a seam of the texture, doubled line at the wrist, a line that turns off at a right angle).
+// These pieces (the same on palm and back, the game uses one drawing for both) are taken out of standard_lines.json and drawn anew on both sides of both hands: one line wrist -> base of the index finger, one over the ball of the thumb to its first ring, two strands between. Runs only once on a fresh file (mark "palm").
+const fs=require('fs'),F=__dirname+'/standard_lines.json',J=JSON.parse(fs.readFileSync(F,'utf8'));if(J.palm){console.log('palm is done already');process.exit()}
+// [x along the arm, z to the thumb]
+const LINES=[[[.6763,-.0074],[.6885,-.0076],[.7018,-.0055],[.7160,-.0046],[.7294,-.0043],[.7450,-.0028],[.7600,-.0010],[.7750,.0004],[.7880,.0022],[.8000,.0040],[.8130,.0052]],
+ [[.7118,-.0048],[.7230,.0030],[.7360,.0092],[.7510,.0148],[.7660,.0195],[.7813,.0236]],[[.7360,.0092],[.7376,.0040],[.7450,-.0028]],[[.7660,.0195],[.7672,.0105],[.7750,.0004]],[[.7750,.0004],[.7756,-.0020]]];
+// Back of the hand: along z -.012..0 the game's texture layout has only one column per 4 mm, a line that runs along it breaks up. There the strand runs 5 mm closer to the thumb; the cross strands are led on to it.
+const BACK=[[[.6763,-.0074],[.6885,-.0076],[.7018,-.0055],[.7110,-.0030],[.7200,.0004],[.7294,.0024],[.7450,.0032],[.7600,.0036],[.7750,.0038],[.7880,.0042],[.8000,.0048],[.8130,.0052]],
+ [[.7200,.0004],[.7270,.0055],[.7360,.0098],[.7510,.0148],[.7660,.0195],[.7813,.0236]],[[.7660,.0195],[.7672,.0105],[.7750,.0038]]];
+const tri=require('../../tools/fine.js')().map(t=>t.p).filter(p=>p.every(v=>Math.abs(v[0])>.66&&Math.abs(v[0])<.84&&Math.abs(v[2])<.07));
+// surface of the hand at x, z: up = -1 palm, 1 back
+const low=(x,z,up)=>{let y=-up*9;for(const[a,b,c]of tri){const d=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2]);if(Math.abs(d)<1e-12)continue;const u=((x-a[0])*(c[2]-a[2])-(c[0]-a[0])*(z-a[2]))/d,v=((b[0]-a[0])*(z-a[2])-(x-a[0])*(b[2]-a[2]))/d;if(u<-1e-4||v<-1e-4||u+v>1.0001)continue;y=(up<0?Math.min:Math.max)(y,a[1]+(b[1]-a[1])*u+(c[1]-a[1])*v)}if(Math.abs(y)>8)throw Error('no palm at '+x+','+z);return[x,y,z]};
+const gone=(x,z)=>x>.6765&&x<.7018&&z>-.0098&&z<-.0058||x>=.7018&&x<.7775&&z>-.0063&&z<.0118;
+let out=0,renew=0;
+J.seg=J.seg.filter(g=>{const x=(g[0]+g[3])/2,z=(g[2]+g[5])/2;if(!gone(Math.abs(x),z))return true;/* cross strands that end at the line stay, up to 1.5 mm in front of it */
+ const L=LINES[0].reduce((m,p)=>Math.abs(p[0]-Math.abs(x))<Math.abs(m[0]-Math.abs(x))?p:m);if(Math.abs(g[2]-g[5])>1.2*Math.abs(g[0]-g[3])&&z<L[1]-.0002)return true;out++;return false});
+{/* led on */const on=(P,x)=>{for(let i=0;i+1<P.length;i++)if(x>=P[i][0]&&x<=P[i+1][0])return P[i][1]+(P[i+1][1]-P[i][1])*(x-P[i][0])/(P[i+1][0]-P[i][0]);return null},deg={},key=(g,i)=>g.slice(i,i+3).map(v=>v.toFixed(4)).join();for(const g of J.seg)for(const i of[0,3]){const k=key(g,i);deg[k]=(deg[k]||0)+1}
+ for(const g of J.seg.slice())for(const i of[0,3]){const x=Math.abs(g[i]),z=g[i+2],a=on(LINES[0],x),b=on(BACK[0],Math.min(.812,x+.002));if(x<.709||x>.79||a==null||Math.abs(z-a)>.0022||b-z<.0008||deg[key(g,i)]>1||Math.abs(g[i+1]-low(x,z,1)[1])>.003)continue;const sg=Math.sign(g[i]),n=Math.ceil((b-z)/.0015);let l=[g[i],g[i+1],z];for(let k=1;k<=n;k++){const p=low((x+.002*k/n)*sg,z+(b-z)*k/n,1);J.seg.push([...l,...p].map(v=>+v.toFixed(5)));l=p;renew++}console.log('led on at',(x*sg).toFixed(4),z)}}
+for(const up of[-1,1])for(const s of[1,-1])for(const P of up<0?LINES:BACK){const n=P.length,at=i=>P[Math.max(0,Math.min(n-1,i))];let last=null;for(let i=0;i<n-1;i++){const m=Math.ceil(Math.hypot(P[i][0]-P[i+1][0],P[i][1]-P[i+1][1])/.002);for(let k=0;k<=m;k++){if(!k&&i)continue;const t=k/m,q=[0,1].map(j=>.5*(2*P[i][j]+(at(i+1)[j]-at(i-1)[j])*t+(2*at(i-1)[j]-5*P[i][j]+4*P[i+1][j]-at(i+2)[j])*t*t+(3*P[i][j]-at(i-1)[j]-3*P[i+1][j]+at(i+2)[j])*t**3)),p=low(q[0]*s,q[1],up);if(last){J.seg.push([...last,...p].map(v=>+v.toFixed(5)));renew++}last=p}}}
+J.palm=1;fs.writeFileSync(F,JSON.stringify(J));console.log('hands: out',out,'new',renew,'segments');

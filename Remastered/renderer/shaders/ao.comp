@@ -1,0 +1,10 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#define WFMT rgba8
+#include "common.glsl"
+// corner shade at half size
+layout(local_size_x=8,local_size_y=8) in;
+void main(){ivec2 ip=ivec2(gl_GlobalInvocationID.xy);ivec2 hs=F.size/2;if(any(greaterThanEqual(ip,hs)))return;ivec2 fp=ip*2;float z=texelFetch(T[F.gDepth],fp,0).r;if(z<=0){imageStore(W[pc.a.x],ip,vec4(1));return;}
+ vec2 uv=(vec2(fp)+.5)/vec2(F.size);vec3 P=worldPos(uv,z);vec3 N=deoct(texelFetch(T[F.gNrm],fp,0).xy);float dist=length(P-F.cam);float R=clamp(1.1+dist*.012,1.1,4.);float pr=R/(dist*F.pix*float(1))*F.ss;pr=min(pr,.12*F.size.y);if(pr<2){imageStore(W[pc.a.x],ip,vec4(1));return;}
+ float rot=fract(52.9829189*fract(dot(vec2(ip&3),vec2(.06711056,.00583715))+.17*float((ip.x&3)+4*(ip.y&3))))*6.2832;float s=0;const int K=14;for(int i=0;i<K;i++){float a=rot+i*2.39996;float r=sqrt((i+.5)/K);ivec2 q=clamp(fp+ivec2(vec2(cos(a),sin(a))*r*pr),ivec2(0),F.size-1);float zq=texelFetch(T[F.gDepth],q,0).r;if(zq<=0)continue;vec3 Q=worldPos((vec2(q)+.5)/vec2(F.size),zq);vec3 v=Q-P;float l=length(v);float d=dot(v,N)/max(l,1e-3);s+=max(d-.12,0.)*clamp(1-(l/R-.7)/.6,0.,1.);}
+ imageStore(W[pc.a.x],ip,vec4(clamp(1-s/K*2.6,0.,1.)));}

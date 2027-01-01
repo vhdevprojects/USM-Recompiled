@@ -1,0 +1,3 @@
+// ESU Suit (2018): charcoal jeans, thin wide web on the mask, small lenses with brow. Seal and shirt redrawn in _esu_parts.js. Sources: refs/A.json
+module.exports={partScale:4,parts:require('./_esu_parts.js'),web:{kind:'slight',loose:1.8,width:.0026},lens:{outline:'mcu',scale:[.92,.84],move:[.003,0],frame:.0048,frameTop:.0110,inset:0,rim:.0013,depth:.0010,curve:.3,kind:'mesh'},
+paint:(T,old)=>{const{recol}=require('./_a.js')(T);return c=>recol(c,{/* bare skin in the tone of the skin below the tears */'234,180,150':[212,148,116,.66],'64,76,100':[40,41,46,.2],'#30384a':'#202126i','#c3bdb2':'#b0a497'},()=>old.paint(c))}};

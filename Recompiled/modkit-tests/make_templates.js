@@ -1,0 +1,2 @@
+// kit/templates/* -> kit/templates.js, because a page opened from a file cannot read files beside it
+const fs=require('fs'),D=__dirname+'/../modkit/';const o={};for(const f of fs.readdirSync(D+'templates'))o[f]=fs.readFileSync(D+'templates/'+f,'utf8');fs.writeFileSync(D+'templates.js','// written by make_templates.js from templates/\n(window.KIT = window.KIT || {}).templates = '+JSON.stringify(o)+';\n');console.log(Object.keys(o).join(' '));

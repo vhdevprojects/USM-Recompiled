@@ -1,0 +1,6 @@
+// gen2_patch.js: gen2.js takes tr/first.json (made by first.js) in its first pass for the game; func.js gives its list of tables; the list of functions in the
+// first form lies beside the C files, because the game and the mods are translated at the same time
+const fs=require('fs');module.exports=(g,f)=>{let t=fs.readFileSync(g,'utf8').replace(/\r/g,'');const a=/const frag=new Map\(J\.falseStarts\|\|\[\]\)[,;](?:const )?FALSE=new Set\(frag\.keys\(\)\);/;
+ if(!t.includes('first.json')){if(!a.test(t))throw 'gen2_patch: gen2.js looks different';t=t.replace(a,()=>"const FIRST=!MJ&&fs.existsSync(__dirname+'/first.json')?JSON.parse(fs.readFileSync(__dirname+'/first.json','utf8')):{middles:[],tables:[]},FALSE=new Set((J.falseStarts||[]).map(x=>x[0])),frag=new Map([...J.falseStarts||[],...FIRST.middles]);for(const x of FIRST.tables)require('./func').tabs.add(x);")}
+ t=t.replaceAll("'../out/old.txt'","OUT+'/old.txt'").replaceAll("'only=../out/old.txt'","'only='+OUT+'/old.txt'");if(/\.\.\/out\/old\.txt/.test(t))throw 'gen2_patch: old.txt';fs.writeFileSync(g,t);
+ let u=fs.readFileSync(f,'utf8');if(!/module\.exports=\{tabs,/.test(u)){if(!u.includes('module.exports={'))throw 'gen2_patch: func.js';fs.writeFileSync(f,u.replace('module.exports={','module.exports={tabs,'))}};

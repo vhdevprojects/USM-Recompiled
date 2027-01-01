@@ -1,0 +1,6 @@
+# only on this computer
+/settings.json
+/build/
+/out/
+/third_party/*
+!/third_party/README.md

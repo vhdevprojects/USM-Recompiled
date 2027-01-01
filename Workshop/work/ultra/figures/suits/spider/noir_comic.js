@@ -1,0 +1,9 @@
+// Spider-Man Noir (comic), outfit of Marvel's Spider-Man (2018): goggles with a double ring of dark steel and dark reflecting glass, belt and holster in dark leather brown. Source: refs/B.json
+module.exports={area:false/* the old map of hard places has the painted goggles in it, they are real parts now */,oldEyes:false,web:{kind:'flat'},part:'leather',partTone:{on:true,value:.82,saturation:.45},lens:{rim:.0042,depth:.0030,curve:.7,kind:'glass'},
+// goggle rings, buttons and collar lining are pale in the old picture of the extra parts: here dark steel and leather
+parts:(im,hard)=>{const d=im.data;for(let i=0;i<d.length;i+=4){if(d[i+3]>=119&&d[i+3]<=125){const p=i>>2;hard(p%im.w,p/im.w|0,'smooth');continue}const a=Math.max(d[i],d[i+1],d[i+2]),b=Math.min(d[i],d[i+1],d[i+2]);if(a>168&&a-b<46){const k=.34+.30*Math.pow(a/255,2);d[i]*=k;d[i+1]*=k;d[i+2]*=k*1.02;const p=i>>2;hard(p%im.w,p/im.w|0,'metal')}}},
+paint:(T,old)=>{const{I}=T,LE=[74,66,62,.24],P=[.0048],mask=T.V.shape({sym:true,res:900,stroke:[['M.041 .700Q.052 .750 .078 .806',P]]}),plate=T.V.shape({sym:true,res:900,fill:['M0 .640L.030 .620L.076 .612L.066 .582L.040 .562L0 .560Z']}),chin=T.V.shape({sym:true,res:900,stroke:[['M0 .546L.034 .548L.056 .566',P]]});
+ const seam=(c,d,k,cl)=>{c.line(I(d,cl),.0044,'#15110f');c.line(I(Math.abs(((k/.0105)%1+1)%1-.5)*.0105-.0004,I(d-.0056,cl)),.0022,'#a08f7e')};
+ return c=>{if(c.zone==='head'&&c.z>.01&&c.y>.49)c.line=()=>{};try{old.paint(c)}finally{delete c.line}const y=c.y,u=Math.abs(c.fu);
+ if((c.zone==='head'||c.eye)&&c.z>.01&&y>.535){c.fill(LE);const pl=plate(u,y);c.shape(pl,[92,83,78,.24],{line:.0044});c.line(chin(u,y),.0040,'#15110f');seam(c,u,y,.690-y);seam(c,mask(u,y),y,-1)}
+ /* glass and rings are real parts (noir_comic.parts/build.js): below them only plain mask leather */}}};

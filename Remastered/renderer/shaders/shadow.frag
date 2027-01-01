@@ -1,0 +1,5 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+layout(location=0) in vec3 P; layout(location=1) in vec2 UV; layout(location=2) in vec4 C; layout(location=3) in vec3 N; layout(location=4) flat in uint Mi;layout(location=5) flat in uint Id; layout(location=7) in vec2 Spot; layout(location=8) in vec3 Place;
+void main(){Material m=F.mats.m[Mi];if((m.flags&1048576u)!=0){/* no shade where the mask is gone: the face below lies in the light */int c=int(F.looks.v[m.aux*6+5].w)-1,d=c&15,k=c>>4;if(k==4||Spot.x<0)return;bool liv=TORN[d].how2.y>3.5;if(!(Place.y>TORN[d].how.x&&abs(Place.x)<TORN[d].how.y)&&!(liv&&k>1))return;float e=9.;for(int i=liv?1:2;i<3;i++){float o=TORN[d].head[i];int p=TORN[d].pic[0][i],g=TORN[d].pic[0][3];if(o<.004||p<0)continue;float gr=g<0?1.:texture(nonuniformEXT(sampler2D(T[g],Rep)),Spot)[i];float h=texture(nonuniformEXT(sampler2D(T[p],Rep)),Spot).r-.5;e=min(e,o>.995?h:max(h,gr-o*1.06+.02));}if(e<0)discard;return;}if((m.flags&8u)!=0&&m.tex>=0&&texture(nonuniformEXT(sampler2D(T[m.tex],Rep)),UV).a<.4)discard;}

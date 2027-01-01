@@ -1,0 +1,66 @@
+{
+    "id": "remastered",
+    "name": "Ultimate Spider-Man Remastered",
+    "version": "@version",
+    "base": "1.0",
+    "base_abi": "@base_abi",
+    "dll": {
+        "win32": "remastered.dll"
+    },
+    "priority": 50,
+    "exe": "@exe",
+    "funcs": "funcs.json",
+    "complete": true,
+    "native": {
+        "win64": "remaster64.dll",
+        "api": 1,
+        "dxvk": true,
+        "off_when": {
+            "file": "usm_modern.ini",
+            "section": "Look",
+            "key": "Graphics",
+            "is": "0",
+            "old_key": "Style",
+            "old_is": "0"
+        }
+    },
+    "needs": {
+        "vulkan": "1.3",
+        "features": "dynamicRendering synchronization2 shaderDemoteToHelperInvocation descriptorIndexing runtimeDescriptorArray descriptorBindingPartiallyBound descriptorBindingSampledImageUpdateAfterBind shaderSampledImageArrayNonUniformIndexing scalarBlockLayout bufferDeviceAddress drawIndirectCount shaderClipDistance samplerAnisotropy multiDrawIndirect drawIndirectFirstInstance textureCompressionBC independentBlend depthClamp shaderInt64 fragmentStoresAndAtomics shaderSampledImageArrayDynamicIndexing",
+        "graphics_mb": 3600,
+        "dxvk": true
+    },
+    "setup": {
+        "program": "tools/citystore.exe",
+        "in": "data/packs/pc/",
+        "out": "built/city.bin",
+        "write": "write @in @out",
+        "fresh": "fresh @in @out",
+        "seconds": 25,
+        "space_mb": 145,
+        "text": {
+            "en": "Preparing the new city from your game files",
+            "fr": "Préparation de la nouvelle ville avec tes fichiers",
+            "de": "Neue Stadt aus deinen Spieldateien vorbereiten",
+            "es": "Preparando la nueva ciudad con tus archivos",
+            "it": "Preparazione della nuova città dai tuoi file"
+        }
+    },
+    "warm_up": {
+        "program": "tools/prepare_graphics.exe",
+        "in": "data/packs/pc/",
+        "out": "built/cache/pipelines.bin",
+        "write": "write @out @in 3600",
+        "fresh": "fresh @out",
+        "seconds": 20,
+        "space_mb": 20,
+        "text": {
+            "en": "Preparing graphics",
+            "fr": "Préparation des graphismes",
+            "de": "Grafik wird vorbereitet",
+            "es": "Preparando los gráficos",
+            "it": "Preparazione della grafica"
+        }
+    },
+    "content": "characters movies suits textures world/cars world/figs world/liberty world/people.bin"
+}

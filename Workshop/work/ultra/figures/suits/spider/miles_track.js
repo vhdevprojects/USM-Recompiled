@@ -1,0 +1,9 @@
+// T.R.A.C.K. Suit (Marvel's Spider-Man: Miles Morales, 2020): glossy black, diamond spider with long thin legs, black ring inside the raised red rim with horn, black hands with red insides. Source: refs/B.json
+const B=require('./_b.js');
+module.exports={oldEyes:false,material:'cloth',web:{kind:'raised',loose:1},colors:{'#434a60i':'#25272fi'},lens:{rim:.0030,depth:.0022,curve:.25,kind:'mesh'},
+sign:{raise:1},
+emblem:{sym:true,scale:.01,at:[0,.385],pad:.02,fillM:['M0 2.6L.8 1.8L.6 .6L1.0 -1.0L2.2 -6.8L0 -13.4'],stroke:[['M.6 .8L6.4 -2.6L10.4 -1.4',[.9,1.2,1.0]],['M8.4 -2.2L8.4 -12L6.4 -25',[1.0,.9,.25]],['M.6 .2L3.4 -6.2L4.2 -8.8L.6 -21L0 -26',[.8,.9,.9,.5,.2]]]},
+paint:(T,old)=>{const R='#cf2739',H={head:12,headRing:.050},em=T.V.shape(module.exports.emblem),eye=B.eye(T,{le:['M.0210 .630L.034 .647L.056 .664L.0880 .6760L.0895 .650L.075 .626L.053 .617L.034 .619Z',[0,3]],fr:['M.0070 .634L.022 .658L.044 .678L.078 .692L.1080 .7120L.1100 .672L.106 .642L.088 .616L.054 .605L.026 .611Z',[0,4]],
+  base:'#25272fi',web:{w:.0030,color:R,...H},rim:R,rimHi:'#f06a78',ring:[.0052,'#0d0e12'],white:'#e6e8eaw',shade:'#b4bac2w'});
+ return c=>{c.own=true;const t=c.zone==='torso'||c.zone==='arm';B.webs(c,(d,o)=>[[t?T.I(d,(c.zone==='torso'?T.px(c):9)-.105-.35*Math.max(0,c.y-.44)):d,c.zone==='head'?{...o,...H}:{...o,torso:24,torsoRing:.044}]],()=>B.shapes(c,(d,k)=>k===R+'s'&&c.z>0||/^#0[a-d]0[a-d]/.test(k)&&c.zone==='torso'&&c.z>0&&Math.abs(T.px(c))<.115&&c.y>.10&&c.y<.36?9:d,()=>{if(c.zone==='torso'&&c.z>0&&Math.abs(T.px(c))<.115&&c.y>.10&&c.y<.37)c.line=()=>{};try{old.paint(c)}finally{delete c.line}}));if(c.zone==='torso'&&c.z>0){const e=T.front(c,()=>em(T.px(c),c.y));c.shape(e,R+'s')}
+  if(c.zone==='arm'&&c.ax>.700){c.fill('#25272fi');T.ink(c)}if(c.zone[0]==='f'){c.fill('#25272fi');c.shape((c.ny+.30)*.02,R,{line:.0034})}eye(c)}}};

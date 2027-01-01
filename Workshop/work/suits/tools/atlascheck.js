@@ -1,0 +1,3 @@
+const fs=require('fs');const d=fs.readFileSync(process.argv[2]);let at=16;const n=d.readUInt32LE(4);
+for(let i=0;i<n;i++){const u=k=>d.readUInt32LE(at+k);const s={i,lod:u(0)&65535,idx:u(0)>>>16,ov:u(4),oi:u(8),v:u(16),n:u(20)};at+=24;let bad='';if(!s.v||s.v>65535||!s.n||s.n%3)bad+=' range';if(at+s.v*6+s.n*2>d.length){console.log(s,'overrun');break}
+let m=0;for(let k=0;k<s.v;k++)m=Math.max(m,d.readUInt16LE(at+k*6));at+=s.v*6;let q=0;for(let k=0;k<s.n;k++)q=Math.max(q,d.readUInt16LE(at+k*2));at+=s.n*2;if(m>=s.ov)bad+=' source '+m;if(q>=s.v)bad+=' index '+q;console.log(s.i,s.lod,s.idx,s.ov,s.oi,s.v,s.n,bad)}console.log('end',at,d.length)

@@ -1,0 +1,7 @@
+// Cyborg Spider-Man (Spider-Man #21, 1992, 2018 game version): glowing green lens tube with a second small lens, straps, black segmented arm, grey blue. Sources: refs/A.json
+module.exports={partScale:2,parts:require('./_cyborg_parts.js'),tone:false,web:{kind:'slight',loose:1.6,width:.0028},lens:{outline:'mcu',scale:[.92,.84],move:[.003,0],frame:.0048,frameTop:.0110,tip:[.112,.708],inset:0,rim:.0016,depth:.0010,curve:.3,kind:'mesh'},
+paint:(T,old)=>{const{I,U}=T,{recol,face,kpf,lens}=require('./_a.js')(T);const E1=T.em('smallOne',1.35,.395);return c=>{recol(c,{'#3f62be':'#435877i','#a9b0ba':'#24272e','#3a3f4a':'#1a1c22i','#717a88':'#565d69','#c9b9a4':'#8a7a69'},()=>old.paint(c));if(c.zone==='torso'&&c.z>0){const e=E1(c.cu,c.y);c.line(Math.abs(e+.0012),.0018,'#c3cad4');if(e<-.004)c.sheen&&(-.4*c.nx+.5*c.ny+.77*c.nz>.93)&&c.mix('#6d7480',.8)}
+ if((c.eye||kpf(c)&&c.z>.09)&&c.x<0){const u=Math.abs(c.fu),r=Math.hypot(u-.0600,c.y-.6480),q=Math.hypot(u-.0830,c.y-.7010);
+  const st=I(Math.abs(c.y-.6480-.75*(u-.06))-.0075,.034-r);c.shape(st,'#33261f',{line:.0028});
+  c.shape(q-.0150,'#17191e',{line:.0024});c.shape(q-.0115,'#4d545f');c.shape(q-.0085,'#1f8f4aw');c.shape(q-.0060,'#6dff9cw');
+  lens(c,U(r-.0265,q-.0085),r-.0375);c.shape(r-.0375,'#17191e',{line:.0030});c.line(Math.abs(r-.0330),.0030,'#6a727e');c.shape(r-.0290,'#08110b');c.shape(r-.0265,'#23a558w');c.shape(r-.0205,'#54f08aw');c.shape(Math.hypot(u-.0530,(c.y-.6580)*1.3)-.0062,'#e4ffeew')}}}};

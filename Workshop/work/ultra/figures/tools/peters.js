@@ -1,0 +1,13 @@
+'use strict';const USM_ROOT=require('../../../../root.js');
+require('./low.js')();
+// node peters.js : the three Peters without mask. Mesh and pictures come from characters\ (peter_new_calm, hooded_new_calm); here only the backpack is refined and put on, then the same four pictures as one.js
+const fs=require('fs'),S=require('./shots.js'),X=require('./export.js'),{refine}=require('./refine.js'),read=require((USM_ROOT+'work/suitparts/tools/read.js')),L=require((USM_ROOT+'work/people/tools/ped.js')).Q;
+const C=S.R+'../characters/data/',D=S.D,G=(USM_ROOT+'test-game/mods/suits/spider/peter_backpack/');
+const open=f=>{const b=fs.readFileSync(f+'.ufig'),nv=b.readUInt32LE(8),ni=b.readUInt32LE(12);return{h:b.subarray(0,32),v:b.subarray(32,32+nv*76),i:b.subarray(32+nv*76,32+nv*76+ni*4),nv,ni,mat:fs.readFileSync(f+'.mat','utf8').trim().split('\n')}};
+const save=(f,a)=>{const h=Buffer.from(a.h);h.writeUInt32LE(a.nv,8);h.writeUInt32LE(a.ni,12);fs.writeFileSync(f+'.ufig',Buffer.concat([h,a.v,a.i]));fs.writeFileSync(f+'.mat',a.mat.join('\n')+'\n')};
+const join=(a,b)=>{const i=Buffer.from(b.i);for(let k=0;k<b.ni;k++)i.writeUInt32LE(i.readUInt32LE(k*4)+a.nv,k*4);return{h:a.h,v:Buffer.concat([a.v,b.v]),i:Buffer.concat([a.i,i]),nv:a.nv+b.nv,ni:a.ni+b.ni,mat:[...a.mat,...b.mat.map(l=>{const w=l.split(' ');w[1]=+w[1]+a.ni;return w.join(' ')})]}};
+const pack=lv=>{const p=read(G+'parts.mesh'),V=[],T=[],secs=[];p.P.forEach((q,n)=>{if(!(q.l&1))return;const o=V.length;for(const v of q.V)V.push({p:v.p,n:v.n,t:v.t,s:[-1,-1],w:v.w});for(let k=0;k<q.I.length;k+=3)T.push([q.I[k]+o,q.I[k+1]+o,q.I[k+2]+o,secs.length,false]);secs.push({mat:'part'+n,kind:'part',tex:'parts',index:n})});
+ let g={V,T,secs,inv:Array(67).fill(0)};if(lv)g=refine(g,{levels:lv});const r=D+'spider-parts-peter_backpack.raw';X.raw(r,X.dds(G+'parts.dds'));const n='spider-peter_pack_'+lv;X.write(n,g,()=>[4,2,lv?0:3,0,r,'-','-']);const a=open(D+n);for(const e of['.ufig','.mat'])fs.rmSync(D+n+e);return a};
+for(const[id,m,b]of[['peter_parker','peter'],['peter_hooded','hooded'],['peter_backpack','peter',1]]){let o=open(C+m+'_old'),n=open(C+m+'_new_calm');if(b){o=join(o,pack(0));n=join(n,pack(2))}save(D+'spider-'+id+'_old',o);save(D+'spider-'+id+'_new_l2',n);
+ const f=m==='hooded'?'peter_hooded':'peter_parker',P=[f+'_usmIdl',4,25,-5];for(const[c,k,y]of[['head','close_head'],['chest','close_chest'],[null,'idle'],[null,'back',205]])S.pair('spider-'+id,{pose:P,yaw:y,cut:c,rt:'New',file:`final_${id}_${k}.png`})}
+S.job.forEach((l,i)=>{S.job[i]=l.replace(/^(view 1280 \S+ \S+ \S+ .*?\/[a-z]+-[a-z_0-9]+?)_l2/,'$1_new_l2')});S.go();

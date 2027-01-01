@@ -1,0 +1,1 @@
+for k in sable sharon hooded cop_fat merc cop shield fury; do ./poseg /g/USM.exe d/$k.skel d/$k.anim - d/${k}_idle.out 9 >/dev/null 2>&1; ./poseg /g/USM.exe d/$k.skel d/empty.anim - d/${k}_zero.out 1 >/dev/null 2>&1; done

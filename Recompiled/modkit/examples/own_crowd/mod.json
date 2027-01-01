@@ -1,0 +1,7 @@
+{
+  "id": "own_crowd",
+  "name": "Example: Own crowd",
+  "version": "1.0.0",
+  "base": "1.0",
+  "priority": 100
+}

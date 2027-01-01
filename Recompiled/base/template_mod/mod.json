@@ -1,0 +1,8 @@
+{
+    "id": "template_mod",
+    "name": "Template mod",
+    "version": "1.0.0",
+    "base": "1.0",
+    "dll": { "win32": "template_mod.dll" },
+    "priority": 100
+}

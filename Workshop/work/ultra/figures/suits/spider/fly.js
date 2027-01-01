@@ -1,0 +1,3 @@
+// Fly suit (2024): mask from red orange to magenta, lenses with a long violet brow. Sources: refs/A.json
+module.exports={partScale:4,parts:require('./_fly_parts.js'),tone:false,web:{kind:'flat'},lens:{outline:'mcu',scale:[.96,.86],move:[.003,0],frame:.0052,frameTop:.0125,tip:[.112,.712],frameColor:'#3a2468',inset:0,rim:.0012,depth:.0006,curve:.5,kind:'curved',shade:'#bfe6eew'},
+paint:(T,old)=>{const{ss}=T,{recol,kpf}=require('./_a.js')(T);return c=>{recol(c,{'116,74,168':[92,72,168,.55],'#ffcf5a':'#ffd9e6s'},()=>old.paint(c));if(kpf(c)&&c.rs>.0005&&c.col[0]>170&&c.col[1]<120)c.mix('#cf2a7c',.85*ss((c.y-.640)/.120))}}};

@@ -1,0 +1,6 @@
+{
+  "game": "C:/Games/Ultimate Spider-Man",
+  "vcvars": "C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Auxiliary/Build/vcvars64.bat",
+  "docker_image": "openusm:alpine",
+  "processes": 3
+}

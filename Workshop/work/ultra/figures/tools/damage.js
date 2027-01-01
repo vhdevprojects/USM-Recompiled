@@ -1,0 +1,7 @@
+'use strict';const USM_ROOT=require('../../../../root.js');
+if(require.main===module)require('./low.js')();
+// node damage.js <id|venom/id|carnage/id, ...> : Battle Damage of finished costumes in one step: right set from suit.ini, export, pictures out\damage_<id>_sheet.png (levels 0-3) and _3.png (close), temporary files removed (KEEP=1 keeps them)
+const fs=require('fs'),{execFileSync:x}=require('child_process'),G=(USM_ROOT+'test-game/mods/suits/'),O={cwd:__dirname,stdio:'pipe'};
+for(const id of process.argv[2].split(',')){const[f,q]=id.includes('/')?id.split('/'):['spider',id],n=f+'-'+q;const ini=[...(f==='spider'?[__dirname+'/../new/'+q+'/suit.ini']:[]),G+f+'/'+q+'/suit.ini'].find(p=>fs.existsSync(p)),t=ini?fs.readFileSync(ini,'utf8'):'',v=k=>(t.match(new RegExp('^'+k+'=(\\S+)','m'))||[])[1];
+ const kind=v('Damage')||'cloth';if(kind==='none'){console.log(id,'Damage=none, stays whole');continue}let set=v('DamageSet')||(kind==='symbiote'?f==='spider'?'symbiote_black':f:kind);if(!fs.existsSync(G+'_base/damage_'+set)){console.log(id,'no set',set,'-> cloth');set='cloth'}
+ try{x('node',['export.js',f+'/'+q+'+:'+set],O);x('node',['dmg.js',id],O);if(!process.env.KEEP)x('node',['clean.js','temp',id],O);for(const e of fs.readdirSync(__dirname+'/../data'))if(e.startsWith(n+'_new-dmg-'))fs.rmSync(__dirname+'/../data/'+e);console.log('ok',id,set)}catch(e){console.log('FAILED',id,String(e.stderr||e).slice(0,400))}}

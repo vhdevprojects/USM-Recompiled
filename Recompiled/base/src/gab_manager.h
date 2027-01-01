@@ -1,0 +1,66 @@
+#pragma once
+
+#include "float.hpp"
+#include "mvector.h"
+#include "mVectorBasic.h"
+#include "string_hash.h"
+
+#include <list.hpp>
+
+struct mash_info_struct;
+struct from_mash_in_place_constructor;
+
+struct gab_history_entry {};
+
+struct gab_source {};
+
+struct gab_expression {
+    string_hash field_0;
+    int field_4;
+    mVectorBasic<gab_source> field_8;
+
+    gab_expression(from_mash_in_place_constructor *a2) : field_0(a2), field_8(a2) {}
+
+    void destruct_mashed_class();
+
+    void unmash(mash_info_struct *, void *);
+};
+
+struct gab_archetype {
+    int field_0;
+    mVector<gab_expression> field_4;
+
+    gab_archetype(from_mash_in_place_constructor *a2) : field_4(a2) {}
+
+    void destruct_mashed_class();
+
+    void unmash(mash_info_struct *, void *);
+};
+
+struct gab_database {
+    mVector<gab_archetype> field_0;
+
+    gab_database(from_mash_in_place_constructor *a2);
+
+    void destruct_mashed_class();
+
+    void unmash(mash_info_struct *a1, void *a3);
+};
+
+struct gab_manager {
+    gab_manager();
+
+    static void create_inst();
+
+    static void delete_inst();
+
+    static void frame_advance(Float a1);
+
+    static void set_gab_database(gab_database *a1);
+
+    static gab_database *get_gab_database();
+};
+
+extern _std::list<gab_history_entry> *&s_gab_history;
+
+extern gab_database *&s_gab_database;

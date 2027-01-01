@@ -1,0 +1,13 @@
+Mod "Ultimate Spider-Man Remastered": what is in this folder
+
+It contains parts made from the original game. Free fan project, not for sale and not connected with the makers of the game. You need your own copy of the original game.
+
+Made from the original game: textures/ and suits/ (sharper or repainted pictures), characters/ (figures), world/people.bin (people in the streets), world/cars/special
+(motorcycle, helicopters, carriers), movies/ (story films in better
+quality), webshooters/game (the web shooter "Ultimate"), characters/moves (numbers of poses and gestures, for the
+finishing attacks, the walk of the hero and the people in the streets), and the measures of the Statue of Liberty in
+remastered.dll and in world/liberty.
+Made on your PC before the first start, from your game: built/city.bin (the whole city, about 141 MB)
+and built/cache (shaders prepared for your graphics card, under 1 MB).
+remastered.dll is built from OpenUSM (https://gitlab.com/MrMartinIden/openusm, GPL 3) with our changes.
+To switch the mod off: page "Mods" of the launcher. The game is then the original one.
