@@ -8,6 +8,7 @@ Turns the PC game *Ultimate Spider-Man* (2005) into a native 64-bit program for 
 
 | | |
 |---|---|
+| Trailer | https://youtu.be/pvnhxlTwnhw |
 | Remaster mod v1.0.0 | [Internet Archive](https://archive.org/details/ultimate-spider-man-recompiled-remaster) ([direct download](https://archive.org/download/ultimate-spider-man-recompiled-remaster/USM_Remaster_v1.0.0.7z)) |
 | Size and checksum of the mod | 1.84 GB, unpacked 12.2 GB, SHA-256 in [`versions.json`](versions.json) |
 
